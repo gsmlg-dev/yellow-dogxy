@@ -785,34 +785,6 @@ msgstr ""
 "شما میتوانید با افزودن لیست قوانین از مجموعه های آنلاین شروطی که توسط دیگران "
 "منتشر شده استفاده نمایید ."
 
-msgid "options_modalHeader_welcome"
-msgstr "به YellowDogxy خوش آمدید"
-
-msgid "options_welcomeNormal"
-msgstr ""
-"شما با موفقیت YellowDogxy را نصب نموده اید ، برترین تغییر دهنده ی پروکسی."
-
-msgid "options_welcomeNormalGuide"
-msgstr ""
-"لطفا به YellowDogxy از طریق صفجه ی تنظیمات ، پروکسی های خود را معرفی کنید ."
-
-msgid "options_welcomeUpgrade"
-msgstr ""
-"شما با موفقیت به YellowDogxy ارتقا پیدا کرده اید ، نگران نباشید ، تمامی "
-"تنظیمات شما به طور کامل حفظ شده اند ."
-
-msgid "options_welcomeUpgradeGuide"
-msgstr "خب بریم سراغ آموزش کوچیکی از صفحه ی تنظیمات جدید."
-
-msgid "options_guideNext"
-msgstr "بعدی"
-
-msgid "options_guideDone"
-msgstr "انجام شد"
-
-msgid "options_guideSkip"
-msgstr "بیخیال آموزش"
-
 msgid "options_modalHeader_applyOptions"
 msgstr "ثبت تنظیمات"
 
@@ -1044,61 +1016,6 @@ msgstr ""
 
 msgid "options_downloadProfileNow"
 msgstr "هم اکنون پروفایل را دانلود کنید"
-
-msgid "options_guide_fixedProfileStep"
-msgstr ""
-"<b>نمایهٔ پیشکار</b> شامل تنظیماتی چون درگاه و آی‌پی کارساز پیشکار "
-"است.<br>نمایه‌ها واحدهای پیکربندی پایهٔ YellowDogxy هستند.<br>از پیش نمایهٔ "
-"نمونه‌ای برایتان ایجاد کرده‌ایم. گشودنش را بیازمایید."
-
-msgid "options_guide_fixedServersStep"
-msgstr ""
-"می توانید سرور و پورت پروکسی خود را در اینجا به دلخواه پر کنید. <br> "
-"YellowDogxy <b> با هیچ سرور پروکسی ارائه نمی شود </b>. <br> بدانید چه چیزی "
-"باید در اینجا پر شود."
-
-msgid "options_guide_autoSwitchProfileStep"
-msgstr ""
-"می توانید به YellowDogxy بگویید که از طریق <b> تغییر پروفایل </b> به طور "
-"خودکار بین پراکسی جابجا شود. <br> با این حال ، در این راهنمای سریع نمی توان "
-"ویژگی های آن را پوشش داد. <br> می توانید این نمایه را باز کنید تا قفل قدرت "
-"آن کمی باز شود. زمان بعد"
-
-msgid "options_guide_addMoreProfilesStep"
-msgstr ""
-"به پروفایل بیشتری نیازمندید ؟ شما همیشه میتوانید <b> پروکسی ، سوییچ و یا "
-"پروفایل های دیگری </b> <br> را برای نیاز های پروکسی خود اضافه نمایید . <br> "
-"از پروکسی زدن لذت ببرید !"
-
-msgid "options_guide_conditionStep"
-msgstr ""
-"YellowDogxy میتوانید پروفایل های متفاوتی را بر اساس <b>شروط </b>تقاضا کند "
-".<br>برای مثال ، شرط <b>فرانویسه ی میزبان </b> به شما این قابلیت را میدهد که "
-"پروفایلی برای تمامی آدرس های یک دامنه تعیین کنید ."
-
-msgid "options_guide_conditionTypeStep"
-msgstr ""
-"برای مطابقت با نشانی وب میزبان یا کامل می توانید از انواع شرایط مختلف "
-"استفاده کنید. <br> روی علامت سوال کلیک کنید تا مرجع نوع باز شود."
-
-msgid "options_guide_conditionProfileStep"
-msgstr ""
-"YellowDogxy نمایه انتخاب شده را در اینجا برای <b>هر درخواستی که با شرایط "
-"مطابقت دارد اعمال می کند.</b> <br> نمایه <b>\"[مستقیم]\"</b> باعث می شود "
-"درخواست بدون هیچ پراکسی ارسال شود."
-
-msgid "options_guide_switchDefaultStep"
-msgstr ""
-"اگر هیچ گونه شرطی منطبق بر درخواست نباشد ، پروفایل \"پیش فرض\" استفاده خواهد "
-"شد .<br> شروط همیشه از<b> بالا به پایین</b> در نظر گرفته میشوند .<br> شما "
-"میتوان نظم آن را با گرفتن آیکون نظم (sort) عوض کنید ."
-
-msgid "options_guide_applySwitchProfileStep"
-msgstr ""
-"وقتی انجام تنظیمات پروفایل متغییر(سوییچ) به پایان رسید ، فراموش نکنید که <b> "
-"در منونی بالاپر(popup) آن را فعال کنید.</b><br/> آیکون به شما <b>نتیجه ی "
-"نهایی </b> پروفایل اعمال شده در تب جاری را نشان میدهد <br/> <b>شناور "
-"ماندن</b> بر روی آیکون توضیحات اجمالی به شما نشان خواهد داد ."
 
 msgid "popup_externalProfile"
 msgstr "(پروفایل خارجی)"

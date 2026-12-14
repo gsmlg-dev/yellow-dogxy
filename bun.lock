@@ -78,8 +78,6 @@
         "scriptjs": "2.5.8",
         "spectrum-colorpicker": "1.8.1",
         "spin.js": "2.0.2",
-        "tether": "1.4.7",
-        "tether-shepherd": "1.8.1",
         "yellow-dogxy-pac": "workspace:*",
       },
       "devDependencies": {
@@ -448,10 +446,6 @@
     "strip-json-comments": ["strip-json-comments@3.1.1", "", {}, "sha512-6fPc+R4ihwqP6N/aIv2f1gMH8lOVtWQHoqC4yK6oSDVVocumAsfCqjkXnqiYMhmMwS/mEHLp7Vehlt3ql6lEig=="],
 
     "supports-color": ["supports-color@8.1.1", "", { "dependencies": { "has-flag": "^4.0.0" } }, "sha512-MpUEN2OodtUzxvKQl72cUF7RQ5EiHsGvSsVG0ia9c5RbWGL2CI4C7EpPS8UTBIplnlzZiNuV56w+FuNxy3ty2Q=="],
-
-    "tether": ["tether@1.4.7", "", {}, "sha512-Z0J1aExjoFU8pybVkQAo/vD2wfSO63r+XOPfWQMC5qtf1bI7IWqNk4MiyBcgvvnY8kqnY06dVdvwTK2S3PU/Fw=="],
-
-    "tether-shepherd": ["tether-shepherd@1.8.1", "", { "dependencies": { "tether": "^1.0.1" } }, "sha512-KO0GWox9vCwTV2V/gILhV+rlABnDSMGvkUKJ63h0rRqzsXPFR4A2/xpgADgcooiqGXyK4zI8ZmJ/lpM8MOfMxw=="],
 
     "tldjs": ["tldjs@1.8.0", "", { "dependencies": { "punycode": "^1.4.1" }, "hasInstallScript": true }, "sha512-oJHVrNdgPYlU7vszbSBMYDykdnJ8DmjaGML5KysOn2MIYtnpl1Yn+bCSF/vNo8vZkd0U+eRGg1qkQjHDLD/Teg=="],
 

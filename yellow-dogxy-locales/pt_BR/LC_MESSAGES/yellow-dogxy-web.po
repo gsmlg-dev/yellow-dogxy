@@ -779,35 +779,6 @@ msgstr ""
 "You can reuse an online collection of conditions published by others by "
 "adding a rule list."
 
-msgid "options_modalHeader_welcome"
-msgstr "Welcome to YellowDogxy"
-
-msgid "options_welcomeNormal"
-msgstr ""
-"You have successfully installed YellowDogxy, the ultimate proxy switcher."
-
-msgid "options_welcomeNormalGuide"
-msgstr ""
-"Please tell YellowDogxy about your proxies through the options page. Let's "
-"see how."
-
-msgid "options_welcomeUpgrade"
-msgstr ""
-"You have successfully upgraded to YellowDogxy. Don't panic, your existing "
-"options are fully preserved."
-
-msgid "options_welcomeUpgradeGuide"
-msgstr "Now let's go through a quick guide of the new options page."
-
-msgid "options_guideNext"
-msgstr "Next"
-
-msgid "options_guideDone"
-msgstr "Done"
-
-msgid "options_guideSkip"
-msgstr "Skip guide"
-
 msgid "options_modalHeader_applyOptions"
 msgstr "Apply Options"
 
@@ -1042,61 +1013,6 @@ msgstr "The downloaded data is invalid! "
 
 msgid "options_downloadProfileNow"
 msgstr "Download Profile Now"
-
-msgid "options_guide_fixedProfileStep"
-msgstr ""
-"A <b>Proxy Profile</b> contains settings like server ip &amp; port for proxy."
-"<br>Profiles are the the basic configuration units in YellowDogxy.<br>We "
-"have already created an example profile for you. Try opening it."
-
-msgid "options_guide_fixedServersStep"
-msgstr ""
-"You can fill in your proxy server and port here as you like.<br>YellowDogxy "
-"<b>does not come with any proxy servers</b>.<br>Please consult your network "
-"provider or proxy software manual if you don't know what should be filled in "
-"here."
-
-msgid "options_guide_autoSwitchProfileStep"
-msgstr ""
-"You can tell YellowDogxy to switch between proxies automatically through "
-"the mighty <b>Switch Profile</b>.<br>However, its features cannot be covered "
-"in this quick guide.<br>You can open this profile to unlock its power some "
-"time later."
-
-msgid "options_guide_addMoreProfilesStep"
-msgstr ""
-"Need more profiles? You can always add more <b>Proxy, Switch and other "
-"profiles</b><br>for all your proxying needs.<br>Enjoy proxying!"
-
-msgid "options_guide_conditionStep"
-msgstr ""
-"YellowDogxy can apply different profiles to requests based on "
-"<b>conditions</b>.<br> For example, the <b>Host wildcard</b> condition "
-"allows you to set the profile for all URLs in a domain."
-
-msgid "options_guide_conditionTypeStep"
-msgstr ""
-"You can use various condition types to match the host or full URL. <br> "
-"Click on the question mark to open the type reference."
-
-msgid "options_guide_conditionProfileStep"
-msgstr ""
-"YellowDogxy applies the selected profile here to <b>any request matching "
-"the condition.</b> <br> The special <b>\"[Direct]\" profile</b> will cause "
-"the request to be sent without any proxy."
-
-msgid "options_guide_switchDefaultStep"
-msgstr ""
-"If no condition applies to some request, the \"Default\" profile will be "
-"used. <br>Conditions are always considered <b>from top to bottom</b> in "
-"order.<br>You can change their order by dragging the sort icon."
-
-msgid "options_guide_applySwitchProfileStep"
-msgstr ""
-"When you are done setting the switch profile, don't forget to <b>switch to "
-"it in the popup menu.</b><br/> The icon will show you the <b>final result</"
-"b> profile applied for the current tab. <br/> <b>Hovering</b> on the icon "
-"will reveal a tooltip with details."
 
 msgid "popup_externalProfile"
 msgstr "(External Profile)"

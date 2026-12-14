@@ -154,8 +154,7 @@ class Options {
       const getFallbackOptions = Promise.resolve().then(() => {
         if (e instanceof NoOptionsError) {
           this._state.get({
-            'firstRun': 'new',
-            'web.switchGuide': 'showOnFirstUse'
+            'firstRun': 'new'
           }).then(items => this._state.set(items));
           if (this.sync == null) { return null; }
           return this._state.get({'syncOptions': ''}).then(({syncOptions}) => {

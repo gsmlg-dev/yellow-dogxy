@@ -46,10 +46,7 @@ const copies = [
   ['node_modules/ladda/dist/ladda-themeless.min.css', 'ladda/ladda-themeless.min.css'],
   ['node_modules/angular-ladda/dist/angular-ladda.min.js', 'angular-ladda/angular-ladda.min.js'],
   ['node_modules/angular-ui-validate/dist/validate.min.js', 'angular-ui-utils/validate.min.js'],
-  ['node_modules/jquery-ui-touch-punch/jquery.ui.touch-punch.min.js', 'jqueryui-touch-punch/jquery.ui.touch-punch.min.js'],
-  ['node_modules/tether/dist/js/tether.js', 'tether/tether.js'],
-  ['node_modules/tether-shepherd/dist/js/shepherd.min.js', 'shepherd.js/shepherd.min.js'],
-  ['node_modules/tether-shepherd/dist/css/shepherd-theme-arrows.css', 'shepherd.js/shepherd-theme-arrows.css']
+  ['node_modules/jquery-ui-touch-punch/jquery.ui.touch-punch.min.js', 'jqueryui-touch-punch/jquery.ui.touch-punch.min.js']
 ];
 
 const missing = [];

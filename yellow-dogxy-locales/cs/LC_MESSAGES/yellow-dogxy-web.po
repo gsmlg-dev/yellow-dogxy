@@ -776,34 +776,6 @@ msgstr ""
 "Můžete použít on-line sbírku podmínek vydané ostatními a přidáním do seznamu "
 "pravidel."
 
-msgid "options_modalHeader_welcome"
-msgstr "Vítejte v YellowDogxy"
-
-msgid "options_welcomeNormal"
-msgstr "Úspěšně jste nainstalovali YellowDogxy, ultimate proxy přepínač."
-
-msgid "options_welcomeNormalGuide"
-msgstr ""
-"Prosím, řekněte YellowDogxy o vaší proxy prostřednictvím stránky možnosti. "
-"Podívejme se, jak."
-
-msgid "options_welcomeUpgrade"
-msgstr ""
-"Úspěšně jste inovovali na YellowDogxy. Buďte v klidu, vaše stávající "
-"možnosti jsou plně zachovány."
-
-msgid "options_welcomeUpgradeGuide"
-msgstr "Teď pojďme projít stručného průvodce a nové možnosti stránky."
-
-msgid "options_guideNext"
-msgstr "Další"
-
-msgid "options_guideDone"
-msgstr "Hotovo"
-
-msgid "options_guideSkip"
-msgstr "Přeskočit průvodce"
-
 msgid "options_modalHeader_applyOptions"
 msgstr "Použít možnosti"
 
@@ -1032,61 +1004,6 @@ msgstr "The downloaded data is invalid! "
 
 msgid "options_downloadProfileNow"
 msgstr "Stáhnout profil"
-
-msgid "options_guide_fixedProfileStep"
-msgstr ""
-"<b>Proxy profil</b> obsahuje nastavení jako server ip a port serveru "
-"proxy.<br>Profily jsou základní konfiguraci jednotky v YellowDogxy.<br>Jsme "
-"již vytvořili příklad profil pro vás. Pokuste se jej otevřít."
-
-msgid "options_guide_fixedServersStep"
-msgstr ""
-"Můžete vyplnit serveru proxy a portu zde jak se vám líbí.<br>, YellowDogxy, "
-"<b>nepřichází s proxy servery</b>.<br>Prosím poraďte se s poskytovatelem "
-"sítě nebo server proxy software manuál Pokud nevíte, co by mělo být vyplněno "
-"zde."
-
-msgid "options_guide_autoSwitchProfileStep"
-msgstr ""
-"Poznáte YellowDogxy přepínat mezi proxy automaticky prostřednictvím mohutné "
-"<b>Přepnutí profilu</b>.<br>Však nelze pokrýt jeho rysy v tomto rychlém "
-"průvodci.<br>Můžete otevřít tento profil odemknout její moci nějaký čas "
-"později."
-
-msgid "options_guide_addMoreProfilesStep"
-msgstr ""
-"Potřebujete další profily? Pro potřeby vaší proxy, můžete vždy přidat více "
-"<b>Proxy, Switch a další profily</b> <br>. <br>Užijte si proxy!"
-
-msgid "options_guide_conditionStep"
-msgstr ""
-"YellowDogxy profily je možné použít různé žádosti na základě "
-"<b>podmínek</b>.<br>Například <b>hostitele zástupné</b> stavu umožňuje "
-"nastavit profil pro všechny adresy URL v doméně."
-
-msgid "options_guide_conditionTypeStep"
-msgstr ""
-"Můžete použít různé typy podmínek hostitele nebo úplnou adresu URL. <br>"
-"Klepněte na otazník zobrazíte typ odkazu."
-
-msgid "options_guide_conditionProfileStep"
-msgstr ""
-"YellowDogxy použije vybraný profil zde na <b>žádost odpovídající "
-"podmínky.</b> <br>Speciální <b>\"[]\" profilu</b> způsobí požadavek na "
-"odeslání bez jakékoli proxy."
-
-msgid "options_guide_switchDefaultStep"
-msgstr ""
-"Pokud žádná podmínka se vztahuje na některé žádosti, bude použit profil \""
-"Výchozí\". <br>Podmínky jsou vždy považovány za <b>shora dolů</b> v "
-"pořadí.<br>Jejich pořadí můžete změnit přetažením ikony řazení."
-
-msgid "options_guide_applySwitchProfileStep"
-msgstr ""
-"Po dokončení nastavení přepínače profilu, nezapomeňte <b>Přepněte do ní v "
-"kontextovém menu.</b> <br/> Ikona se zobrazí <b>konečný výsledek</b> profilu "
-"použité pro aktuální kartu <br/> <b>Hovering</b> na ikonu odhalí tooltip s "
-"detaily."
 
 msgid "popup_externalProfile"
 msgstr "(Externí profil)"

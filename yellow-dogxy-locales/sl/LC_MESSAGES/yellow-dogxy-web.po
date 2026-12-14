@@ -666,30 +666,6 @@ msgstr ""
 msgid "options_attachProfileHelp"
 msgstr ""
 
-msgid "options_modalHeader_welcome"
-msgstr ""
-
-msgid "options_welcomeNormal"
-msgstr ""
-
-msgid "options_welcomeNormalGuide"
-msgstr ""
-
-msgid "options_welcomeUpgrade"
-msgstr ""
-
-msgid "options_welcomeUpgradeGuide"
-msgstr ""
-
-msgid "options_guideNext"
-msgstr ""
-
-msgid "options_guideDone"
-msgstr ""
-
-msgid "options_guideSkip"
-msgstr ""
-
 msgid "options_modalHeader_applyOptions"
 msgstr ""
 
@@ -899,33 +875,6 @@ msgstr "The downloaded data is invalid! "
 "You may open the Profile URL in your browser to inspect it."
 
 msgid "options_downloadProfileNow"
-msgstr ""
-
-msgid "options_guide_fixedProfileStep"
-msgstr ""
-
-msgid "options_guide_fixedServersStep"
-msgstr ""
-
-msgid "options_guide_autoSwitchProfileStep"
-msgstr ""
-
-msgid "options_guide_addMoreProfilesStep"
-msgstr ""
-
-msgid "options_guide_conditionStep"
-msgstr ""
-
-msgid "options_guide_conditionTypeStep"
-msgstr ""
-
-msgid "options_guide_conditionProfileStep"
-msgstr ""
-
-msgid "options_guide_switchDefaultStep"
-msgstr ""
-
-msgid "options_guide_applySwitchProfileStep"
 msgstr ""
 
 msgid "popup_externalProfile"

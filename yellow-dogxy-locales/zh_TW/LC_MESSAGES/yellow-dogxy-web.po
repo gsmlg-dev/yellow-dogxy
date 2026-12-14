@@ -680,30 +680,6 @@ msgstr "加入規則清單"
 msgid "options_attachProfileHelp"
 msgstr "可以加入規則清單，以便引用他人線上釋出的一組規則。"
 
-msgid "options_modalHeader_welcome"
-msgstr "歡迎使用 YellowDogxy"
-
-msgid "options_welcomeNormal"
-msgstr "您已經成功安裝了 YellowDogxy ，一個強大的代理切換工具。"
-
-msgid "options_welcomeNormalGuide"
-msgstr "您可以通過選項頁面設定需要使用的代理伺服器，下面我們就來試試看吧。"
-
-msgid "options_welcomeUpgrade"
-msgstr "您已經成功升級到 YellowDogxy. 別擔心，所有設定都已經升級成功，可以繼續使用。"
-
-msgid "options_welcomeUpgradeGuide"
-msgstr "現在我們來熟悉一下新的選項頁面。"
-
-msgid "options_guideNext"
-msgstr "下一步"
-
-msgid "options_guideDone"
-msgstr "完成"
-
-msgid "options_guideSkip"
-msgstr "跳過教學"
-
 msgid "options_modalHeader_applyOptions"
 msgstr "套用選項"
 
@@ -915,46 +891,6 @@ msgstr "下載的資料不符合格式！建議您在瀏覽器中打開情境模
 
 msgid "options_downloadProfileNow"
 msgstr "立即更新情境模式"
-
-msgid "options_guide_fixedProfileStep"
-msgstr ""
-"<b>代理情境</b>包含了伺服器位址、埠等代理的資訊。<br>在 YellowDogxy "
-"中，情境模式是代理設定的基本單元。<br>預設設定中已經建立了一個代理情境模式作為樣例。試著開啟它吧。"
-
-msgid "options_guide_fixedServersStep"
-msgstr ""
-"在這裡，您可以填寫所需的代理伺服器位址和埠。<br>YellowDogxy<b>軟體本身不提供任何內建代理伺服器</b>。<br>如果您不清楚應該填寫什"
-"麼，最好諮詢下您的網路提供者，或者參考代理軟體的設定說明。"
-
-msgid "options_guide_autoSwitchProfileStep"
-msgstr ""
-"您可以通過強大的<b>自動切換模式</b>在多個代理間切換自如。<br>不過，在這個簡單的教學中無法詳盡介紹所有功能。<br>想要使用此功能時，可以開啟這"
-"裡的設定介面，來瞭解如何使用自動切換功能。"
-
-msgid "options_guide_addMoreProfilesStep"
-msgstr "如果您需要更多的情境模式，可以隨時在這裡建立<b>代理、切換和其他情境模式</b>。<br>教學到此結束，您可以繼續自訂設定。"
-
-msgid "options_guide_conditionStep"
-msgstr ""
-"YellowDogxy "
-"可以依據<b>切換條件</b>對不同的網路請求使用不同的情境模式。<br>例如<b>網域萬用字元</b>條件可以對某個網域下的所有網址使用特定的情境模式。"
-
-msgid "options_guide_conditionTypeStep"
-msgstr "您可以使用各種條件類型來比對網域或者整個網址。<br> 點選問號按鈕來檢視條件類型的說明。"
-
-msgid "options_guide_conditionProfileStep"
-msgstr ""
-"對於<b>任何比對該條件的請求</b>，YellowDogxy 會使用這個情境模式。<br>如果選擇了<b>\"[直接連線]\""
-"情境模式</b>，則比對的請求不使用任何代理。"
-
-msgid "options_guide_switchDefaultStep"
-msgstr ""
-"如果請求不比對任何條件，則使用預設情境模式。<br>條件的比對順序總是按此頁面<b>從上到下</b>。<br>您可以拖動排序圖示來變更條件的順序。"
-
-msgid "options_guide_applySwitchProfileStep"
-msgstr ""
-"當您設定完畢後，別忘記<b>在彈出選單中啟用自動切換情境模式</b>。<br/>圖示將會顯示標籤頁切換的<b>最終結果</b>情境。<br/> "
-"<b>懸停在圖示上</b>則會顯示切換相關的詳細說明。"
 
 msgid "popup_externalProfile"
 msgstr "(外部情境模式)"

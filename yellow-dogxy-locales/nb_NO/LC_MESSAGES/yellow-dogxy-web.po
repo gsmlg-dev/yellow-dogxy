@@ -685,30 +685,6 @@ msgstr "Legg til en regelliste"
 msgid "options_attachProfileHelp"
 msgstr ""
 
-msgid "options_modalHeader_welcome"
-msgstr "Velkommen til YellowDogxy"
-
-msgid "options_welcomeNormal"
-msgstr ""
-
-msgid "options_welcomeNormalGuide"
-msgstr ""
-
-msgid "options_welcomeUpgrade"
-msgstr ""
-
-msgid "options_welcomeUpgradeGuide"
-msgstr ""
-
-msgid "options_guideNext"
-msgstr "Neste"
-
-msgid "options_guideDone"
-msgstr "Ferdig"
-
-msgid "options_guideSkip"
-msgstr "Hopp over guide"
-
 msgid "options_modalHeader_applyOptions"
 msgstr "Legg til valg"
 
@@ -922,33 +898,6 @@ msgstr "The downloaded data is invalid! "
 
 msgid "options_downloadProfileNow"
 msgstr "Last ned profil nå"
-
-msgid "options_guide_fixedProfileStep"
-msgstr ""
-
-msgid "options_guide_fixedServersStep"
-msgstr ""
-
-msgid "options_guide_autoSwitchProfileStep"
-msgstr ""
-
-msgid "options_guide_addMoreProfilesStep"
-msgstr ""
-
-msgid "options_guide_conditionStep"
-msgstr ""
-
-msgid "options_guide_conditionTypeStep"
-msgstr ""
-
-msgid "options_guide_conditionProfileStep"
-msgstr ""
-
-msgid "options_guide_switchDefaultStep"
-msgstr ""
-
-msgid "options_guide_applySwitchProfileStep"
-msgstr ""
 
 msgid "popup_externalProfile"
 msgstr "(Ekstern profil)"

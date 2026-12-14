@@ -96,9 +96,6 @@ textarea.width-limit {
   text-align: left;
   text-align: initial;
 }
-.opacity-half {
-  opacity: 0.5 !important;
-}
 .opacity-0 {
   opacity: 0 !important;
 }
@@ -116,91 +113,6 @@ li.list-style-none {
 }
 .settings-group > h3 {
   margin-left: 0;
-}
-/* shepherd.js */
-.shepherd-element {
-  z-index: 20;
-}
-.shepherd-active:before {
-  content: " ";
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  z-index: 10;
-}
-.shepherd-active .switch-rules {
-  position: relative;
-  background-color: #7f7f7f;
-  z-index: 11;
-}
-.shepherd-active .switch-rules,
-.shepherd-active .switch-rules th,
-.shepherd-active .switch-rules td,
-.shepherd-active .switch-rules tbody {
-  border-color: #6e6e6e !important;
-}
-.shepherd-active .switch-rules .btn {
-  opacity: 0.5;
-}
-.shepherd-active .switch-rules .form-control,
-.shepherd-active .switch-rules .btn-default {
-  background-color: #7f7f7f;
-  border-color: #6e6e6e;
-  opacity: 1;
-}
-.shepherd-active .switch-rules .shepherd-enabled {
-  background-color: #fff;
-  border-color: #ddd !important;
-}
-.shepherd-active .switch-rules .shepherd-enabled,
-.shepherd-active .switch-rules .shepherd-enabled td,
-.shepherd-active .switch-rules .shepherd-enabled tbody {
-  border-color: #ddd !important;
-}
-.shepherd-active .switch-rules .shepherd-enabled .btn {
-  opacity: 1;
-}
-.shepherd-active .switch-rules .shepherd-enabled .form-control,
-.shepherd-active .switch-rules .shepherd-enabled .btn-default {
-  background-color: #fff;
-  border-color: #ddd;
-}
-.shepherd-active .condition-help-section {
-  position: relative;
-  z-index: 11;
-  background-color: #fff;
-}
-.shepherd-active:not([data-shepherd-step="fixed-servers-step"]) .side-nav {
-  position: absolute;
-  overflow: visible;
-  bottom: 0;
-}
-.shepherd-active:not([data-shepherd-step="fixed-servers-step"]) .shepherd-enabled > a {
-  color: #428bca;
-  background-color: #fff;
-}
-.shepherd-active[data-shepherd-step="switch-default-step"] .sort-bar {
-  position: relative;
-  z-index: 11;
-  background-color: #ffc;
-}
-.shepherd-enabled {
-  position: relative;
-  z-index: 11;
-}
-.shepherd-enabled.fixed-servers {
-  background-color: #fff;
-}
-.fixed-top-right {
-  position: fixed !important;
-  top: 0 !important;
-  right: 0 !important;
-  left: auto !important;
-  bottom: auto !important;
-  transform: none !important;
 }
 /* alert */
 .alert-top-wrapper {
@@ -416,9 +328,6 @@ main .ng-enter-active {
 }
 .switch-attached > tr > td {
   background-color: #f9f9f9;
-}
-.shepherd-active .switch-attached > tr > td {
-  background-color: transparent;
 }
 .switch-attached > tr > td:first-child {
   text-align: center;

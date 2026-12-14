@@ -804,34 +804,6 @@ msgstr ""
 "Puedes reusar una colección de condiciones en línea publicada por otros al "
 "añadirla a tu lista de reglas."
 
-msgid "options_modalHeader_welcome"
-msgstr "Bienvenido/a a YellowDogxy"
-
-msgid "options_welcomeNormal"
-msgstr "Has instalado exitosamente YellowDogxy, el proxy switcher definitivo."
-
-msgid "options_welcomeNormalGuide"
-msgstr ""
-"Indica a YellowDogxy acerca de tus proxies a través de la pagina de "
-"opciones. Vamos a ver cómo."
-
-msgid "options_welcomeUpgrade"
-msgstr ""
-"Has actualizado exitosamente a YellowDogxy. No te asustes, tus opciones "
-"existentes han sido completamente preservadas."
-
-msgid "options_welcomeUpgradeGuide"
-msgstr "Ahora veamos una guía rápida de la nueva página de opciones."
-
-msgid "options_guideNext"
-msgstr "Siguiente"
-
-msgid "options_guideDone"
-msgstr "Hecho"
-
-msgid "options_guideSkip"
-msgstr "Omitir guía"
-
 msgid "options_modalHeader_applyOptions"
 msgstr "Aplicar Opciones"
 
@@ -1073,64 +1045,6 @@ msgstr ""
 
 msgid "options_downloadProfileNow"
 msgstr "Descargar el Perfil Ahora"
-
-msgid "options_guide_fixedProfileStep"
-msgstr ""
-"Un <b>Perfil Proxy</b> contiene ajustes como la ip y puerto del servidor "
-"para proxy.<br>Los perfiles son las unidades basicas de configuración en "
-"YellowDogxy.<br>Hemos creado un perfil de ejemplo para ti. Intenta abrirlo."
-
-msgid "options_guide_fixedServersStep"
-msgstr ""
-"Puedes completar tu servidor proxy y puerto como desees.<br>YellowDogxy <b>"
-"no viene con ningún servidor proxy</b>.<br>Por favor consulta con tu "
-"proveedor de red o con el manual de software de tu proxy si no sabes lo que "
-"se debe llenar aquí."
-
-msgid "options_guide_autoSwitchProfileStep"
-msgstr ""
-"Puedes decirle a YellowDogxy que cambie entre proxies automáticamente a "
-"través del poderoso <b>Perfil Conmutador</b>.<br>Sin embargo, sus "
-"características no pueden ser cubiertas con esta breve guía.<br>Puedes abrir "
-"este perfil para desbloquear su poder más tarde."
-
-msgid "options_guide_addMoreProfilesStep"
-msgstr ""
-"¿Necesitas más perfiles? Siempre puedes añadir más <b>perfiles de tipo "
-"Proxy, Conmutador y otros</b><br>para todas tus necesidades de configuración "
-"con proxies.<br>¡Disfruta configurando tus proxies!"
-
-msgid "options_guide_conditionStep"
-msgstr ""
-"YellowDogxy puede aplicar distintos perfiles para peticiones basadas en "
-"<b>condiciones</b>.<br> Por ejemplo, la condición <b>Comodín host</b> "
-"permite establecer el perfil para todas las URL en un domino."
-
-msgid "options_guide_conditionTypeStep"
-msgstr ""
-"Puedes usar varios tipos de condición para coincidir con el host o la URL "
-"completa. <br> Haz clic en el símbolo de interrogación para abrir la "
-"referencia de tipo."
-
-msgid "options_guide_conditionProfileStep"
-msgstr ""
-"YellowDogxy aplica el perfil aquí seleccionado a <b>cualquier petición que "
-"coincida con la condición.</b> <br> El <b>perfil especial \"[Por defecto]\""
-"</b> hará que la petición se envíe sin ningún proxy."
-
-msgid "options_guide_switchDefaultStep"
-msgstr ""
-"Si ninguna condición se aplica a alguna solicitud, el perfil \"Por defecto\" "
-"será usado. <br>Las condiciones siempre serán consideradas <b>desde arriba "
-"hacia abajo</b> en orden.<br>Puedes cambiar el order arrastrando el icono "
-"ordenar."
-
-msgid "options_guide_applySwitchProfileStep"
-msgstr ""
-"Cuando termines de configurar el perfil conmutador, no te olvides de <b>"
-"cambiar a el en el menú emergente.</b><br/> El icono mostrará el perfil <b>"
-"resultante final</b> aplicado a la pestaña actual. <br/> <b>Pasando el "
-"cursor</b> sobre el icono revelará información detallada."
 
 msgid "popup_externalProfile"
 msgstr "(Perfil Externo)"

@@ -158,28 +158,13 @@ module.controller('PopupCtrl', function($scope, $window, $q, yellowdogxyTarget,
   };
 
   $scope.applyProfile = function(profile) {
-    let apply;
-    const next = function() {
-      if (profile.profileType === 'SwitchProfile') {
-        return yellowdogxyTarget.state('web.switchGuide').then(function(switchGuide) {
-          if (switchGuide === 'showOnFirstUse') {
-            return $scope.openOptions(`#/profile/${profile.name}`);
-          }
-        });
-      }
-    };
     if (!refreshOnProfileChange) {
       yellowdogxyTarget.applyProfileNoReply(profile.name);
-      apply = next();
-    } else {
-      apply = yellowdogxyTarget.applyProfile(profile.name).then(() => yellowdogxyTarget.refreshActivePage()).then(next);
-    }
-
-    if (apply) {
-      return apply.then(() => $window.close());
-    } else {
       return $window.close();
     }
+    return yellowdogxyTarget.applyProfile(profile.name)
+      .then(() => yellowdogxyTarget.refreshActivePage())
+      .then(() => $window.close());
   };
 
   $scope.tempRuleMenu = {open: false};

@@ -691,30 +691,6 @@ msgstr "添加规则列表"
 msgid "options_attachProfileHelp"
 msgstr "可以添加规则列表，以便引用他人在线发布的一组规则。"
 
-msgid "options_modalHeader_welcome"
-msgstr "欢迎使用 YellowDogxy"
-
-msgid "options_welcomeNormal"
-msgstr "您已经成功安装了 YellowDogxy ，一个强大的代理切换工具。"
-
-msgid "options_welcomeNormalGuide"
-msgstr "您可以通过选项页面设置需要使用的代理服务器，下面我们就来试试看吧。"
-
-msgid "options_welcomeUpgrade"
-msgstr "您已经成功升级到 YellowDogxy. 别担心，所有设置都已经升级成功，可以继续使用。"
-
-msgid "options_welcomeUpgradeGuide"
-msgstr "现在我们来熟悉一下新的选项页面。"
-
-msgid "options_guideNext"
-msgstr "下一步"
-
-msgid "options_guideDone"
-msgstr "完成"
-
-msgid "options_guideSkip"
-msgstr "跳过教程"
-
 msgid "options_modalHeader_applyOptions"
 msgstr "应用选项"
 
@@ -928,46 +904,6 @@ msgstr "下载的数据不符合格式！建议您在浏览器中打开情景模
 
 msgid "options_downloadProfileNow"
 msgstr "立即更新情景模式"
-
-msgid "options_guide_fixedProfileStep"
-msgstr ""
-"<b>代理情景</b>包含了服务器地址、端口等代理的信息。<br>在 YellowDogxy 中，情景模式是代理设置的基本单元。<br>"
-"默认设置中已经建立了一个代理情景模式作为样例。试着打开它吧。"
-
-msgid "options_guide_fixedServersStep"
-msgstr ""
-"在这里，您可以填写所需的代理服务器地址和端口。<br>YellowDogxy<b>软件本身不提供任何内置代理服务器</b>。<br>"
-"如果您不清楚应该填写什么，最好咨询下您的网络提供者，或者参考代理软件的设置说明。"
-
-msgid "options_guide_autoSwitchProfileStep"
-msgstr ""
-"您可以通过强大的<b>自动切换模式</b>在多个代理间切换自如。<br>不过，在这个简单的教程中无法详尽介绍所有功能。<br>想要使用此功能时，"
-"可以打开这里的设置界面，来了解如何使用自动切换功能。"
-
-msgid "options_guide_addMoreProfilesStep"
-msgstr "需要更多情景模式？你始终可以添加更多<b>代理、切换和其他情景模式</b>满足你所有"
-"的代理需要。<br>教程到此结束，享受代理吧！"
-
-msgid "options_guide_conditionStep"
-msgstr ""
-"YellowDogxy 可以根据<b>切换条件</b>对不同的网络请求使用不同的情景模式。<br>例如<b>域名通配符</b>"
-"条件可以对某个域名下的所有网址使用特定的情景模式。"
-
-msgid "options_guide_conditionTypeStep"
-msgstr "您可以使用各种条件类型来匹配域名或者整个网址。<br> 点击问号按钮来查看条件类型的说明。"
-
-msgid "options_guide_conditionProfileStep"
-msgstr ""
-"对于<b>任何匹配该条件的请求</b>，YellowDogxy 会使用这个情景模式。<br>如果选择了<b>\"[直接连接]\"情景模式</b>，"
-"则匹配的请求不使用任何代理。"
-
-msgid "options_guide_switchDefaultStep"
-msgstr "如果请求不匹配任何条件，则使用默认情景模式。<br>条件的匹配顺序总是按此页面<b>从上到下</b>。<br>您可以拖动排序图标来更改条件的顺序。"
-
-msgid "options_guide_applySwitchProfileStep"
-msgstr ""
-"当您设置完毕后，别忘记<b>在弹出菜单中启用自动切换情景模式</b>。<br/>图标将会显示标签页切换的<b>最终结果</b>情景。<br/> <b>"
-"悬停在图标上</b>则会显示切换相关的详细说明。"
 
 msgid "popup_externalProfile"
 msgstr "(外部情景模式)"

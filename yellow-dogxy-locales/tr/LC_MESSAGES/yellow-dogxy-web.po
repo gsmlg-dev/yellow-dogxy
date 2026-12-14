@@ -676,30 +676,6 @@ msgstr "Kural listesi ekle"
 msgid "options_attachProfileHelp"
 msgstr ""
 
-msgid "options_modalHeader_welcome"
-msgstr "YellowDogxy'ya Hoşgeldiniz"
-
-msgid "options_welcomeNormal"
-msgstr ""
-
-msgid "options_welcomeNormalGuide"
-msgstr ""
-
-msgid "options_welcomeUpgrade"
-msgstr ""
-
-msgid "options_welcomeUpgradeGuide"
-msgstr ""
-
-msgid "options_guideNext"
-msgstr "Sonraki"
-
-msgid "options_guideDone"
-msgstr "Tamamlandı"
-
-msgid "options_guideSkip"
-msgstr "Kılavuzu geç"
-
 msgid "options_modalHeader_applyOptions"
 msgstr "Seçenekleri Uygula"
 
@@ -915,33 +891,6 @@ msgstr ""
 
 msgid "options_downloadProfileNow"
 msgstr "Profili Şimdi İndir"
-
-msgid "options_guide_fixedProfileStep"
-msgstr ""
-
-msgid "options_guide_fixedServersStep"
-msgstr ""
-
-msgid "options_guide_autoSwitchProfileStep"
-msgstr ""
-
-msgid "options_guide_addMoreProfilesStep"
-msgstr ""
-
-msgid "options_guide_conditionStep"
-msgstr ""
-
-msgid "options_guide_conditionTypeStep"
-msgstr ""
-
-msgid "options_guide_conditionProfileStep"
-msgstr ""
-
-msgid "options_guide_switchDefaultStep"
-msgstr ""
-
-msgid "options_guide_applySwitchProfileStep"
-msgstr ""
 
 msgid "popup_externalProfile"
 msgstr "(Harici Profil)"

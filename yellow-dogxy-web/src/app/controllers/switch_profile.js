@@ -548,14 +548,6 @@ ${regexpRules}
       return $scope.toggleSource();
     } else {
       $scope.loadRules = true;
-      const getState = yellowdogxyTarget.state(['web.switchGuide', 'firstRun']);
-      return $q.all([rulesReady, getState]).then(function(...args) {
-        const array = args[0], _ = array[0], [switchGuide, firstRun] = Array.from(array[1]);
-        if (firstRun || (switchGuide === 'shown')) { return; }
-        yellowdogxyTarget.state('web.switchGuide', 'shown');
-        if ($scope.profile.rules.length === 0) { return; }
-        return $script('js/switch_profile_guide.js');
-      });
     }
   });
 });

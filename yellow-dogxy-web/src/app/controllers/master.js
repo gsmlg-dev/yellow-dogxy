@@ -20,7 +20,7 @@ angular.module('yellowdogxy').controller('MasterCtrl', function($scope, $rootSco
 
     return $timeout(function() {
       $rootScope.optionsDirty = false;
-      return showFirstRun();
+      return clearFirstRun();
     });
   });
   
@@ -351,38 +351,13 @@ disp-name="dispNameFilter" style="display: inline-block;">
 
   $scope.openShortcutConfig = yellowdogxyTarget.openShortcutConfig.bind(yellowdogxyTarget);
 
-  let showFirstRunOnce = true;
-  var showFirstRun = function() {
-    if (!showFirstRunOnce) { return; }
-    showFirstRunOnce = false;
+  let firstRunCleared = false;
+  const clearFirstRun = function() {
+    if (firstRunCleared) { return; }
+    firstRunCleared = true;
     return yellowdogxyTarget.state('firstRun').then(function(firstRun) {
       if (!firstRun) { return; }
-      yellowdogxyTarget.state('firstRun', '');
-
-      let profileName = null;
-      YellowDogxyPac.Profiles.each($rootScope.options, function(key, profile) {
-        if (!profileName && (profile.profileType === 'FixedProfile')) {
-          return profileName = profile.name;
-        }
-      });
-      if (!profileName) { return; }
-
-      const scope = $rootScope.$new('isolate');
-      scope.upgrade = (firstRun === 'upgrade');
-      return $modal.open({
-        templateUrl: 'partials/options_welcome.html',
-        keyboard: false,
-        scope,
-        backdrop: 'static',
-        backdropClass: 'opacity-half'
-      }).result.then(function(r) {
-        switch (r) {
-          case 'later':
-            return;
-          case 'show':
-            return $state.go('profile', {name: profileName}).then(() => $script('js/options_guide.js'));
-        }
-      });
+      return yellowdogxyTarget.state('firstRun', '');
     });
   };
 
