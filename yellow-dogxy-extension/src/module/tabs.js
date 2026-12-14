@@ -1,3 +1,5 @@
+const {callChrome} = require('./chrome_api');
+
 class ChromeTabs {
   static initClass() {
     this.prototype._defaultAction = null;
@@ -56,18 +58,18 @@ class ChromeTabs {
   processTab(tab, changeInfo) {
     let id;
     if (this._badgeTab) {
-      for (id of Object.keys(this._badgeTab || {})) {
-        try { chrome.action.setBadgeText?.({text: '', tabId: id}); } catch (error) {}
-        this._badgeTab = null;
+      for (id of Object.keys(this._badgeTab)) {
+        callChrome(chrome.action, 'setBadgeText', [{text: '', tabId: Number(id)}]);
       }
+      this._badgeTab = null;
     }
 
     if ((tab.url == null) || (tab.url.indexOf("chrome") === 0)) {
       if (this._defaultAction) {
-        chrome.action.setTitle({
+        callChrome(chrome.action, 'setTitle', [{
           title: this._defaultAction.title,
           tabId: tab.id
-        });
+        }]);
         this.clearIcon(tab.id);
       }
       return;
@@ -79,9 +81,9 @@ class ChromeTabs {
       }
       this.setIcon(action.icon, tab.id);
       if (chrome.action.setPopup != null) {
-        return chrome.action.setTitle({title: action.title, tabId: tab.id});
+        return callChrome(chrome.action, 'setTitle', [{title: action.title, tabId: tab.id}]);
       } else {
-        return chrome.action.setTitle({title: action.shortTitle, tabId: tab.id});
+        return callChrome(chrome.action, 'setTitle', [{title: action.shortTitle, tabId: tab.id}]);
       }
     });
   }
@@ -89,11 +91,11 @@ class ChromeTabs {
   setTabBadge(tab, badge) {
     if (this._badgeTab == null) { this._badgeTab = {}; }
     this._badgeTab[tab.id] = true;
-    chrome.action.setBadgeText?.({text: badge.text, tabId: tab.id});
-    return chrome.action.setBadgeBackgroundColor?.({
+    callChrome(chrome.action, 'setBadgeText', [{text: badge.text, tabId: tab.id}]);
+    return callChrome(chrome.action, 'setBadgeBackgroundColor', [{
       color: badge.color,
       tabId: tab.id
-    });
+    }]);
   }
 
   setIcon(icon, tabId) {

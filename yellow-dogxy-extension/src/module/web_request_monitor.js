@@ -165,9 +165,9 @@ module.exports = (WebRequestMonitor = (function() {
         if (!tab.id) { return; }
         return this.tabInfo[tab.id] = this._newTabInfo();
       });
-      chrome.tabs.onRemoved.addListener(tab => {
-        return delete this.tabInfo[tab.id];
-    });
+      chrome.tabs.onRemoved.addListener(tabId => {
+        delete this.tabInfo[tabId];
+      });
       chrome.tabs.onReplaced?.addListener((added, removed) => {
         if (this.tabInfo[added] == null) { this.tabInfo[added] = this._newTabInfo(); }
         return delete this.tabInfo[removed];

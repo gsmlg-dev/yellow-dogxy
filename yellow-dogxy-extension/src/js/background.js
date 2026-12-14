@@ -273,7 +273,12 @@ const startup = migrateLegacyLocalStorage().then(function() {
 
       let title = chrome.i18n.getMessage('browserAction_titleInspect', urlDisp) + '\n';
       title += action.title;
-      chrome.action.setTitle({title, tabId: tab.id});
+      chrome.action.setTitle({title, tabId: tab.id}, function() {
+        const message = chrome.runtime.lastError && chrome.runtime.lastError.message;
+        if (message && message.indexOf('No tab with id') < 0) {
+          console.error(message);
+        }
+      });
       return tabs.setTabBadge(tab, {
         text: '#',
         color: action.resultColor
@@ -403,7 +408,12 @@ const refreshActivePageIfEnabled = () => state.get({'refreshOnProfileChange': tr
     if (url.substr(0, 6) === 'chrome') { return; }
     if (url.substr(0, 6) === 'about:') { return; }
     if (url.substr(0, 4) === 'moz-') { return; }
-    return chrome.tabs.reload(found[0].id, {bypassCache: true});
+    return chrome.tabs.reload(found[0].id, {bypassCache: true}, function() {
+      const message = chrome.runtime.lastError && chrome.runtime.lastError.message;
+      if (message && message.indexOf('No tab with id') < 0) {
+        console.error(message);
+      }
+    });
   });
 });
 

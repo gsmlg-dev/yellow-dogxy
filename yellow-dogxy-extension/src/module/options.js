@@ -9,6 +9,7 @@ const querystring = require('querystring');
 const WebRequestMonitor = require('./web_request_monitor');
 const ChromePort = require('./chrome_port');
 const fetchUrl = require('./fetch_url');
+const {callChrome} = require('./chrome_api');
 const Url = require('url');
 
 const alarmHandlers = {};
@@ -159,7 +160,7 @@ class ChromeOptions extends YellowDogxyTarget.Options {
             if (url.substr(0, 6) === 'chrome') { return; }
             if (url.substr(0, 6) === 'about:') { return; }
             if (url.substr(0, 4) === 'moz-') { return; }
-            return chrome.tabs.reload(tab.id);
+            return callChrome(chrome.tabs, 'reload', [tab.id]);
           }
         });
       };
@@ -193,14 +194,14 @@ class ChromeOptions extends YellowDogxyTarget.Options {
         if (info.errorCount > 0) {
           info.badgeSet = true;
           const badge = {text: info.errorCount.toString(), color: '#f0ad4e'};
-          chrome.action.setBadgeText({text: badge.text, tabId});
-          chrome.action.setBadgeBackgroundColor({
+          callChrome(chrome.action, 'setBadgeText', [{text: badge.text, tabId}]);
+          callChrome(chrome.action, 'setBadgeBackgroundColor', [{
             color: badge.color,
             tabId
-          });
+          }]);
         } else if (info.badgeSet) {
           info.badgeSet = false;
-          chrome.action.setBadgeText({text: '', tabId});
+          callChrome(chrome.action, 'setBadgeText', [{text: '', tabId}]);
         }
         return this._tabRequestInfoPorts[tabId]?.postMessage({
           errorCount: info.errorCount,
