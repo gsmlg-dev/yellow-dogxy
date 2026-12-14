@@ -1,0 +1,31 @@
+{
+  "name": "yellow-dogxy-pac",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./index.js",
+  "devDependencies": {
+    "chai": "~1.9.1",
+    "lolex": "^1.4.0",
+    "mocha": "^10.8.2"
+  },
+  "trustedDependencies": [
+    "tldjs"
+  ],
+  "dependencies": {
+    "ip-address": "^4.0.0",
+    "tldjs": "^1.5.2",
+    "uglify-js": "^2.4.15"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./browser-flag": "./src/browser_flag.js"
+  },
+  "browser": {
+    "uglify-js": "./uglifyjs-shim.js",
+    "uglify-js-real": "./uglifyjs.js"
+  },
+  "scripts": {
+    "test": "TZ=Europe/London mocha test"
+  }
+}

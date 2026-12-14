@@ -1,0 +1,153 @@
+
+<div ng-controller="SwitchProfileCtrl">
+  <section class="condition-help-section settings-group" ng-show="conditionHelp.show" ng-init="expandedSection = {id: 0}">
+    <h3>{{'options_group_conditionHelp' | tr}}
+      <button class="close close-condition-help" type="button" ng-click="conditionHelp.show = false"><span aria-hidden="true">×</span><span class="sr-only">{{'dialog_close' | tr}}</span></button>
+    </h3>
+    <div class="condition-help" ng-repeat="group in (showConditionTypes == 0 ? basicConditionTypes : advancedConditionTypes)">
+      <h4 ng-show="!!('condition_group_' + group.group | tr)"><a ng-click="expandedSection.id = $index" role="button"><span class="glyphicon" ng-class="{'glyphicon-chevron-down': expandedSection.id == $index, 'glyphicon-chevron-right': expandedSection.id != $index}"></span> {{'condition_group_' + group.group | tr}}</a></h4>
+      <dl ng-show="expandedSection.id == $index">
+        <dt ng-repeat-start="type in group.types">{{'condition_' + type | tr}}</dt>
+        <dd ng-repeat-end="ng-repeat-end">
+          <div ng-bind-html="&quot;condition_help_&quot; + type | tr"></div>
+          <div class="text-danger" ng-if="isUrlConditionType[type]"><span class="glyphicon glyphicon-alert"></span> <span ng-bind-html="&quot;condition_alert_fullUrlLimitation&quot; | tr"></span>
+          </div>
+        </dd>
+      </dl>
+    </div>
+  </section>
+  <section class="settings-group">
+    <h3>{{'options_group_switchRules' | tr}} 
+      <button class="btn" ng-click="toggleSource()" ng-class="editSource ? &quot;btn-primary active&quot; : &quot;btn-default&quot;"><span class="glyphicon glyphicon-edit"></span> {{'options_profileEditSource' | tr}}
+      </button> <a class="btn btn-link btn-sm clear-padding toggle-condition-help" ng-show="editSource" target="_blank" title="{{&quot;options_profileEditSourceHelp&quot; | tr}}" href="{{&quot;options_profileEditSourceHelpUrl&quot; | tr}}"><span class="glyphicon glyphicon-question-sign"></span></a>
+    </h3>
+    <div class="alert alert-danger width-limit" ng-show="source.error"><span class="glyphicon glyphicon-remove"></span> {{source.error.message}}
+    </div>
+    <div class="alert alert-danger" ng-show="!!hasUrlConditions"><span class="glyphicon glyphicon-alert"></span> <span ng-bind-html="&quot;condition_alert_fullUrlLimitation&quot; | tr"></span>
+    </div>
+    <div class="rules-source" ng-show="editSource">
+      <textarea class="monospace form-control width-limit" ng-model="source.code" rows="20" ng-change="source.touched = true; $root.optionsDirty = true"></textarea>
+    </div>
+    <div class="table-responsive switch-rules-wrapper" ng-if="loadRules" ng-show="!editSource">
+      <table class="switch-rules table table-bordered table-condensed width-limit-xl">
+        <thead>
+          <tr>
+            <th style="white-space: nowrap">{{'options_sort' | tr}}</th>
+            <th class="condition-type-th">{{'options_conditionType' | tr}} 
+              <button class="btn btn-link btn-sm clear-padding toggle-condition-help" title="{{&quot;options_showConditionTypeHelp&quot; | tr}}" ng-click="conditionHelp.show = !conditionHelp.show"><span class="glyphicon glyphicon-question-sign"></span></button>
+            </th>
+            <th>{{'options_conditionDetails' | tr}}</th>
+            <th>{{'options_resultProfile' | tr}}</th>
+            <th>{{'options_conditionActions' | tr}}</th>
+            <th ng-if="showNotes">{{'options_ruleNote' | tr}}</th>
+          </tr>
+        </thead>
+        <tbody ui-sortable="sortableOptions" ng-model="profile.rules">
+          <tr class="switch-rule-row" ng-repeat="rule in profile.rules">
+            <td class="sort-bar"><span class="glyphicon glyphicon-sort"></span></td>
+            <td ng-class="{&quot;has-icon&quot;: isUrlConditionType[rule.condition.conditionType]}">
+              <select class="form-control" ng-model="rule.condition.conditionType" ng-options="type.type as (&quot;condition_&quot; + type.type | tr) group by (type.group | tr) for type in conditionTypes"></select><a class="icon-wrapper" ng-href="{{&quot;condition_alert_fullUrlLimitationLink&quot; | tr}}" target="_blank" ng-if="isUrlConditionType[rule.condition.conditionType]"><span class="glyphicon glyphicon-alert text-danger"></span></a>
+            </td>
+            <td ng-switch="rule.condition.conditionType" ng-class="{&quot;has-warning&quot;: conditionHasWarning(rule.condition)}"><span ng-switch-when="FalseCondition"><span ng-show="!!rule.condition.pattern">
+                  <input class="form-control" ng-model="rule.condition.pattern" disabled="disabled" title="{{'condition_details_FalseCondition' | tr}}"/></span><span ng-show="!rule.condition.pattern">{{'condition_details_FalseCondition' | tr}}</span></span><span class="host-levels-details" ng-switch-when="HostLevelsCondition">
+                <input class="form-control" type="number" min="1" max="99" ng-model="rule.condition.minValue" required="required"/> <span>{{'options_hostLevelsBetween' | tr}}</span> 
+                <input class="form-control" type="number" max="99" min="1" ng-model="rule.condition.maxValue" required="required"/></span><span ng-switch-when="IpCondition">
+                <input class="form-control" type="text" ng-model="rule.condition" required="required" yellowdogxy-ip2str="yellowdogxy-ip2str" placeholder="127.0.0.1/8" ui-validate="{pattern: &quot;validateIpCondition(rule.condition, $value)&quot;}"/></span><span class="host-levels-details" ng-switch-when="TimeCondition">
+                <input class="form-control" type="number" min="0" max="23" ng-model="rule.condition.startHour" required="required"/> <span>{{'options_hourBetween' | tr}}</span> 
+                <input class="form-control" type="number" min="0" max="23" ng-model="rule.condition.endHour" required="required"/></span><span class="host-levels-details" ng-switch-when="WeekdayCondition">
+                <label class="checkbox-inline" ng-repeat="selected in getWeekdayList(rule.condition) track by $index">
+                  <input type="checkbox" ng-model="selected" ng-change="updateDay(rule.condition, $index, selected)"/>{{&quot;options_weekDayShort_&quot; + $index | tr}} 
+                </label></span>
+              <input class="form-control" ng-model="rule.condition.pattern" ng-switch-default="ng-switch-default" required="required" ui-validate="{pattern: &quot;validateCondition(rule.condition, $value)&quot;}"/>
+            </td>
+            <td class="switch-rule-row-target">
+              <div yellowdogxy-profile-select="options | profiles:profile" ng-model="rule.profileName" disp-name="dispNameFilter" options="options" ng-class="{disabled: rule.condition.conditionType == &quot;NeverCondition&quot;}"></div>
+            </td>
+            <td>
+              <button class="btn btn-danger btn-sm" title="{{'options_deleteRule' | tr}}" ng-click="removeRule($index)"><span class="glyphicon glyphicon-trash"></span></button> 
+              <button class="btn btn-default btn-sm" title="{{'options_cloneRule' | tr}}" ng-click="cloneRule($index)"><span class="glyphicon glyphicon-duplicate"></span></button>
+              <button class="btn btn-default btn-sm" title="{{'options_ruleNote' | tr}}" ng-if="!showNotes" ng-click="addNote($index)"><span class="glyphicon glyphicon-comment"></span></button>
+            </td>
+            <td ng-if="showNotes">
+              <input class="form-control" ng-model="rule.note"/>
+            </td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <td style="border-right: none;"></td>
+            <td style="border-left: none;" colspan="4" ng-attr-colspan="{{showNotes ? 5 : 4}}">
+              <button class="btn btn-default btn-sm" ng-click="addRule()"><span class="glyphicon glyphicon-plus"></span> <span>{{'options_addCondition' | tr}}</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody class="switch-attached" ng-if="attached">
+          <tr>
+            <td style="border-right: none;"><span class="glyphicon {{profileIcons[&quot;RuleListProfile&quot;]}}"></span></td>
+            <td style="border-left: none;"><span class="checkbox">
+                <label>
+                  <input type="checkbox" ng-model="attachedOptions.enabled"/>{{'options_switchAttachedProfileInCondition' | tr}}
+                </label></span></td>
+            <td><span ng-show="!!attachedOptions.enabled">{{'options_switchAttachedProfileInConditionDetails' | tr}}</span><span ng-show="!attachedOptions.enabled">{{'options_switchAttachedProfileInConditionDisabled' | tr}}</span></td>
+            <td>
+              <div yellowdogxy-profile-select="options | profiles:profile" ng-model="attached.matchProfileName" disp-name="dispNameFilter" options="options" ng-class="{disabled: !attachedOptions.enabled}"></div>
+            </td>
+            <td>
+              <button class="btn btn-danger btn-sm" title="{{'options_deleteAttached' | tr}}" ng-click="removeAttached()"><span class="glyphicon glyphicon-trash"></span></button>
+            </td>
+            <td ng-if="showNotes"></td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr class="switch-default-row">
+            <td></td>
+            <td colspan="2">{{'options_switchDefaultProfile' | tr}}</td>
+            <td>
+              <div yellowdogxy-profile-select="options | profiles:profile" ng-model="attachedOptions.defaultProfileName" disp-name="dispNameFilter" options="options"></div>
+            </td>
+            <td>
+              <button class="btn btn-info btn-sm" title="{{'options_resetRules_help' | tr}}" ng-click="resetRules()"><span class="glyphicon glyphicon-chevron-up"></span></button>
+            </td>
+            <td ng-if="showNotes"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="settings-group" ng-if="!attached">
+    <h3>{{'options_group_attachProfile' | tr}}</h3>
+    <p class="help-block">{{'options_attachProfileHelp' | tr}}</p>
+    <button class="btn btn-default" ng-click="attachNew()"><span class="glyphicon glyphicon-plus"></span> {{'options_attachProfile' | tr}}
+    </button>
+  </section>
+  <section class="settings-group" ng-if="attached">
+    <h3>{{'options_group_ruleListConfig' | tr}}</h3>
+    <form>
+      <div class="form-group">
+        <label>{{'options_ruleListFormat' | tr}}</label>
+        <div class="radio inline-form-control no-min-width" ng-repeat="format in ruleListFormats">
+          <label>
+            <input type="radio" name="formatInput" value="{{format}}" ng-model="attached.format"/>{{'ruleListFormat_' + format | tr}}
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>{{'options_group_ruleListUrl' | tr}}</label>
+        <div class="width-limit inline-form-control" input-group-clear="input-group-clear" type="url" model="attached.sourceUrl" style="vertical-align: middle"></div>
+      </div>
+      <p class="help-block">{{'options_ruleListUrlHelp' | tr}}</p>
+    </form>
+    <p>
+      <button class="btn btn-default" ng-disabled="!attached.sourceUrl" ng-click="updateProfile(attached.name)" ladda="updatingProfile[attached.name]" data-spinner-color="#000000" ng-class="attached.sourceUrl &amp;&amp; !attached.lastUpdate ? &quot;btn-primary&quot; : &quot;btn-default&quot;"><span class="glyphicon glyphicon-download-alt"></span> {{'options_downloadProfileNow' | tr}}</button>
+    </p>
+  </section>
+  <section class="settings-group" ng-if="attached">
+    <h3>{{'options_group_ruleListText' | tr}}</h3>
+    <p class="alert alert-success width-limit" ng-show="attached.sourceUrl &amp;&amp; attached.lastUpdate">{{'options_ruleListLastUpdate' | tr:[(attached.lastUpdate | date:'medium')]}}</p>
+    <p class="alert alert-danger width-limit" ng-show="attached.sourceUrl &amp;&amp; !attached.lastUpdate">{{'options_ruleListObsolete' | tr}}</p>
+    <p class="alert alert-danger width-limit" ng-show="attachedRuleListError"><span class="glyphicon glyphicon-remove"></span> {{attachedRuleListError.message}}
+    </p>
+    <textarea class="monospace form-control width-limit" id="attached-rulelist" rows="20" ng-model="attached.ruleList" ng-disabled="!!attached.sourceUrl"></textarea>
+  </section>
+</div>

@@ -1,0 +1,24 @@
+
+<form ng-submit="renameProfile.$valid &amp;&amp; $close(newName)" name="renameProfile">
+  <div class="modal-header">
+    <button class="close" type="button" ng-click="$dismiss()"><span aria-hidden="true">×</span><span class="sr-only">{{'dialog_close' | tr}}</span></button>
+    <h4 class="modal-title">{{'options_modalHeader_renameProfile' | tr}}</h4>
+  </div>
+  <div class="modal-body">
+    <div class="form-group" ng-class="{&quot;has-error&quot;: !renameProfile.profileNewName.$valid}">
+      <label for="profile-new-name">{{'options_renameProfileName' | tr}}</label>
+      <input class="form-control" id="profile-new-name" type="text" name="profileNewName" required="required" ng-model="newName" ui-validate="validateProfileName" ng-init="newName = fromName"/>
+      <div class="help-block" ng-show="renameProfile.profileNewName.$error.required">{{'options_profileNameEmpty' | tr}}</div>
+      <div class="help-block" ng-show="renameProfile.profileNewName.$error.reserved">{{'options_profileNameReserved' | tr}}</div>
+      <div class="help-block" ng-show="!renameProfile.profileNewName.$error.reserved &amp;&amp; renameProfile.profileNewName.$error.conflict">{{'options_profileNameConflict' | tr}}</div>
+      <div class="help-block" ng-show="renameProfile.profileNewName.$valid &amp;&amp; newName &amp;&amp; isProfileNameHidden(newName)">
+        <div class="text-info"><span class="glyphicon glyphicon-info-sign"></span> {{'options_profileNameHidden' | tr}}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-default" type="button" ng-click="$dismiss()">{{'dialog_cancel' | tr}}</button>
+    <button class="btn btn-primary" type="submit" ng-disabled="!renameProfile.$valid">{{'options_renameProfile' | tr}}</button>
+  </div>
+</form>

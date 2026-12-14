@@ -1,0 +1,41 @@
+{
+  "name": "yellow-dogxy-web",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "devDependencies": {
+    "yellow-dogxy-build": "workspace:*"
+  },
+  "dependencies": {
+    "yellow-dogxy-pac": "workspace:*",
+    "angular": "1.7.9",
+    "angular-animate": "1.7.9",
+    "angular-i18n": "1.7.9",
+    "angular-ladda": "0.2.2",
+    "angular-loader": "1.7.9",
+    "angular-sanitize": "1.7.9",
+    "angular-spectrum-colorpicker": "1.4.5",
+    "angular-ui-bootstrap": "0.12.1",
+    "angular-ui-router": "0.2.18",
+    "angular-ui-sortable": "0.13.4",
+    "angular-ui-validate": "1.2.3",
+    "bootstrap": "3.3.7",
+    "file-saver": "1.3.3",
+    "jquery": "2.2.4",
+    "jquery-ui-touch-punch": "0.2.3",
+    "jsondiffpatch": "0.1.43",
+    "ladda": "0.9.8",
+    "ngprogress": "1.1.3",
+    "scriptjs": "2.5.8",
+    "spectrum-colorpicker": "1.8.1",
+    "spin.js": "2.0.2",
+    "tether": "1.4.7",
+    "tether-shepherd": "1.8.1"
+  },
+  "exports": {
+    "./log-error": "./src/js/log_error.js"
+  },
+  "scripts": {
+    "build": "bun scripts/build.mjs"
+  }
+}

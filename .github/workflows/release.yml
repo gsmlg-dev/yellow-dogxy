@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (e.g. 1.2.3)
+        required: true
+        type: string
+      git_ref:
+        description: Git ref to release from
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.git_ref }}
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Update extension version
+        env:
+          VERSION: ${{ inputs.version }}
+          MANIFEST: yellow-dogxy-extension/overlay/manifest.json
+        run: |
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "version must look like 1.2.3"
+            exit 1
+          fi
+          bun -e '
+            const fs = require("fs");
+            const file = process.env.MANIFEST;
+            const version = process.env.VERSION;
+            const raw = fs.readFileSync(file, "utf8");
+            const next = raw.replace(
+              /("version"\s*:\s*")[^"]+(")/,
+              (_, open, close) => open + version + close
+            );
+            if (!/"version"\s*:\s*"/.test(next)) {
+              console.error("version field not found");
+              process.exit(1);
+            }
+            fs.writeFileSync(file, next);
+          '
+
+      - name: Package extension
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zip
+          bun install --frozen-lockfile
+          bun run release
+
+      - name: Commit version bump and tag
+        env:
+          VERSION: ${{ inputs.version }}
+          GIT_REF: ${{ inputs.git_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add yellow-dogxy-extension/overlay/manifest.json
+          if git diff --cached --quiet; then
+            echo "manifest version is already ${VERSION}"
+          else
+            git commit -m "chore(release): v${VERSION}"
+          fi
+          git tag "v${VERSION}"
+          git push origin "HEAD:${GIT_REF}"
+          git push origin "v${VERSION}"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          GIT_REF: ${{ inputs.git_ref }}
+        run: |
+          cp yellow-dogxy-extension/release.zip "yellow-dogxy-${VERSION}.zip"
+          gh release create "v${VERSION}" \
+            "yellow-dogxy-${VERSION}.zip" \
+            --target "${GIT_REF}" \
+            --title "YellowDogxy ${VERSION}" \
+            --generate-notes

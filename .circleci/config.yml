@@ -1,0 +1,17 @@
+version: 2
+jobs:
+  build:
+    docker:
+      - image: oven/bun:1
+
+    working_directory: ~/repo
+
+    steps:
+      - checkout
+      - run: apt-get update && apt-get install -y zip
+      - run: bun install
+      - run: bun run test
+      - run: bun run release
+      - store_artifacts:
+          path: yellow-dogxy-extension/release.zip
+          destination: packages

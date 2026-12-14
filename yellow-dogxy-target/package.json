@@ -1,0 +1,25 @@
+{
+  "name": "yellow-dogxy-target",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./index.js",
+  "devDependencies": {
+    "chai": "^1.10.0",
+    "mocha": "^10.8.2",
+    "sinon": "^1.12.2",
+    "sinon-chai": "^2.6.0"
+  },
+  "dependencies": {
+    "bluebird": "^2.3.2",
+    "jsondiffpatch": "^0.1.8",
+    "limiter": "^1.0.5",
+    "yellow-dogxy-pac": "../yellow-dogxy-pac"
+  },
+  "browser": {
+    "yellow-dogxy-pac": "./pac_shim.js"
+  },
+  "scripts": {
+    "test": "mocha test"
+  }
+}

@@ -1,0 +1,14 @@
+
+<div class="modal-header">
+  <button class="close" type="button" ng-click="$dismiss()"><span aria-hidden="true">×</span><span class="sr-only">{{'dialog_close' | tr}}</span></button>
+  <h4 class="modal-title">{{'options_modalHeader_deleteRule' | tr}}</h4>
+</div>
+<div class="modal-body">
+  <p>{{'options_deleteRuleConfirm' | tr}}</p>
+  <div class="well"><span class="label label-info">{{'condition_' + rule.condition.conditionType | tr}}</span> {{rule.condition.pattern}}<span class="pull-right"><span yellowdogxy-profile-inline="ruleProfile" disp-name="dispNameFilter" options="options"></span></span>
+  </div>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-default" ng-click="$dismiss()">{{'dialog_cancel' | tr}}</button>
+  <button class="btn btn-danger" type="button" ng-click="$close(&quot;ok&quot;)">{{'options_deleteRule' | tr}}</button>
+</div>

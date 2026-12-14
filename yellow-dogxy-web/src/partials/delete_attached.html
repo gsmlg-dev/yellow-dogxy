@@ -1,0 +1,14 @@
+
+<div class="modal-header">
+  <button class="close" type="button" ng-click="$dismiss()"><span aria-hidden="true">×</span><span class="sr-only">{{'dialog_close' | tr}}</span></button>
+  <h4 class="modal-title">{{'options_modalHeader_deleteAttached' | tr}}</h4>
+</div>
+<div class="modal-body">
+  <p>{{'options_deleteAttachedConfirm' | tr}}</p>
+  <div class="well"><span yellowdogxy-profile-icon="attached" options="options"></span> {{attached.sourceUrl || ('options_ruleListLineCount' | tr:[attached.ruleList.split('\n').length])}}
+  </div>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-default" ng-click="$dismiss()">{{'dialog_cancel' | tr}}</button>
+  <button class="btn btn-danger" type="button" ng-click="$close(&quot;ok&quot;)">{{'options_deleteAttached' | tr}}</button>
+</div>

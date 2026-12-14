@@ -1,0 +1,23 @@
+
+<div class="page-header">
+  <div class="profile-actions">
+    <button class="btn" ng-show="exportRuleList" ng-click="exportRuleList(profile.name)" title="{{'options_profileExportRuleListHelp' | tr}}" ng-class="exportRuleListOptions.warning ? 'btn-warning' : 'btn-default'"><span class="glyphicon glyphicon-list"></span> {{'options_profileExportRuleList' | tr}}
+    </button> 
+    <button class="btn btn-default" ng-show="scriptable" ng-click="exportScript(profile.name)" title="{{'options_exportPacFileHelp' | tr}}"><span class="glyphicon glyphicon-download"></span> {{'options_profileExportPac' | tr}}
+    </button> 
+    <button class="btn btn-default" ng-click="renameProfile(profile.name)"><span class="glyphicon glyphicon-edit"></span> {{'options_renameProfile' | tr}}
+    </button> 
+    <button class="btn btn-danger" ng-click="deleteProfile(profile.name)"><span class="glyphicon glyphicon-trash"></span> {{'options_deleteProfile' | tr}}
+    </button>
+  </div><span class="profile-color-editor">
+    <div class="profile-color-editor-fake" ng-if="profile.profileType == &quot;VirtualProfile&quot;" ng-style="{'background-color': getProfileColor()}"></div>
+    <x-spectrum-colorpicker ng-model="profile.color" options="spectrumOptions" ng-if="profile.profileType != &quot;VirtualProfile&quot;"></x-spectrum-colorpicker></span>
+  <h2 class="profile-name">{{'options_profileTabPrefix' | tr}}{{profile.name}}</h2>
+</div>
+<section class="settings-group" ng-show="profile.syncOptions == &quot;disabled&quot;">
+  <p class="alert alert-info width-limit" ng-show="!profile.syncError"><span class="glyphicon glyphicon-info-sign"></span> {{'Syncing is disabled for this profile.'}}
+  </p>
+  <p class="alert alert-danger width-limit" ng-show="!!profile.syncError"><span class="glyphicon glyphicon-remove"></span> {{('options_profileSyncDisabled_' + profile.syncError.reason) | tr}}
+  </p>
+</section>
+<div ng-include="profileTemplate"></div>

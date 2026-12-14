@@ -1,0 +1,28 @@
+{
+  "name": "yellow-dogxy-extension",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./index.js",
+  "devDependencies": {
+    "yellow-dogxy-build": "workspace:*",
+    "po2json": "^0.4.5"
+  },
+  "dependencies": {
+    "heap": "^0.2.6",
+    "yellow-dogxy-target": "../yellow-dogxy-target",
+    "yellow-dogxy-web": "../yellow-dogxy-web",
+    "yellow-dogxy-pac": "../yellow-dogxy-pac"
+  },
+  "browser": {
+    "yellow-dogxy-target": "./target_shim.js"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./proxy-script": "./src/js/proxy_script.js"
+  },
+  "scripts": {
+    "build": "bun scripts/build.mjs",
+    "zip": "bun scripts/zip.js"
+  }
+}

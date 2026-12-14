@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!--
+Copyright 2017 The YellowDogxy Authors. Please see the AUTHORS file
+for details.
+
+This file is part of YellowDogxy.
+
+YellowDogxy is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+YellowDogxy is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with YellowDogxy.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<html lang="en" ng-app="yellowdogxyPopup" ng-controller="PopupCtrl" ng-csp>
+  <head>
+    <meta charset="utf-8">
+    <title>{{'popup_title' | tr}}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <link rel="stylesheet" href="lib/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/popup.css">
+  </head>
+  <body ng-class="{&quot;with-condition-form&quot;: showConditionForm}">
+    <ul class="popup-menu-nav nav nav-pills nav-stacked" ng-hide="showConditionForm || proxyNotControllable || showRequestInfo">
+      <li class="profile" ng-repeat="profile in builtinProfiles" ng-class="{active: isActive(profile.name), &quot;bg-info&quot;: isEffective(profile.name)}"><a href="#" role="button" ng-attr-tabindex="{{100 + $index}}" ng-click="applyProfile(profile)" title="{{getProfileTitle(profile)}}" data-shortcut="+{{profile.name}}"><span yellowdogxy-profile-inline="profile" icon="getIcon(profile)" options="availableProfiles" disp-name="dispNameFilter"></span></a></li>
+      <li class="profile external-profile" ng-show="!requestInfoProvided &amp;&amp; !!externalProfile" ng-class="{active: isActive(&quot;&quot;), &quot;bg-info&quot;: isEffective(&quot;&quot;)}"><a href="#" role="button" ng-click="nameExternal.open = true" title="{{getProfileTitle(externalProfile)}}" data-shortcut="external">
+          <form name="nameExternalForm" ng-submit="nameExternalForm.$valid &amp;&amp; saveExternal()"><span yellowdogxy-profile-icon="externalProfile" icon="getIcon(externalProfile, &quot;normal&quot;)" options="availableProfiles" disp-name="dispNameFilter"></span> <span ng-show="!nameExternal.open">{{'popup_externalProfile' | tr}}</span>
+            <input class="form-control" ng-show="!!nameExternal.open" ng-model="externalProfile.name" ng-blur="nameExternalForm.$valid &amp;&amp; saveExternal()" placeholder="{{&quot;popup_externalProfileName&quot; | tr}}" ui-validate="validateProfileName" autofocus>
+          </form></a></li>
+      <li class="request-info bg-warning" ng-show="!!requestInfoProvided"><a href="#" role="button" ng-click="showRequestInfo = true" data-shortcut="requestInfo"><span class="glyphicon glyphicon-warning-sign text-warning"></span> {{'popup_requestErrorCount' | tr:[requestInfo.errorCount]}}</a></li>
+      <li class="divider"></li>
+      <li class="profile custom-profile" ng-repeat="profile in customProfiles" ng-class="{active: isActive(profile.name), &quot;bg-info&quot;: isEffective(profile.name)}" dropdown><a href="#" role="button" ng-click="applyProfile(profile)" ng-if="!profile.validResultProfiles" title="{{getProfileTitle(profile)}}"><span yellowdogxy-profile-inline="profile" icon="getIcon(profile)" options="availableProfiles" disp-name="dispNameFilter"></span></a><a class="profile-with-default-edit" href="#" role="button" ng-click="applyProfile(profile)" ng-if="!!profile.validResultProfiles" title="{{getProfileTitle(profile)}}"><span yellowdogxy-profile-inline="profile" icon="getIcon(profile)" options="availableProfiles" disp-name="dispNameFilter"></span> [{{profile.defaultProfileName}}]
+          <button class="dropdown-toggle btn btn-default" role="button" dropdown-toggle href="#" ng-click="$event.stopPropagation()"><span class="glyphicon glyphicon-chevron-down"></span></button></a>
+        <ul class="dropdown-menu" ng-if="!!profile.validResultProfiles">
+          <li ng-repeat="p in profile.validResultProfiles" ng-class="{active: p.name == profile.defaultProfileName}"><a href="#" role="button" ng-click="setDefaultProfile(profile.name, p.name)" title="{{getProfileTitle(profile)}}"><span yellowdogxy-profile-inline="p" options="availableProfiles" disp-name="dispNameFilter"></span></a></li>
+        </ul>
+      </li>
+      <li class="divider" ng-show="!!currentDomain &amp;&amp; validResultProfiles.length"></li>
+      <li ng-show="!!currentProfileCanAddRule &amp;&amp; !!currentDomain"><a href="#" role="button" ng-click="prepareConditionForm()" data-shortcut="addRule"><span class="glyphicon glyphicon-plus"></span> <span>{{'popup_addCondition' | tr}}</span></a></li>
+      <li ng-show="!!currentDomain &amp;&amp; validResultProfiles.length" dropdown is-open="tempRuleMenu.open"><a class="dropdown-toggle" href="#" role="button" dropdown-toggle data-shortcut="tempRule"><span class="glyphicon glyphicon-filter"></span> <span class="current-domain">{{currentDomain}}</span><span class="caret"></span></a>
+        <ul class="dropdown-menu">
+          <li ng-repeat="profile in validResultProfiles" ng-class="{active: profile.name == currentTempRuleProfile}" ng-show="!!currentTempRuleProfile || validResultProfiles.length == 1 || profile.name != currentProfileName"><a href="#" role="button" ng-click="addTempRule(currentDomain, profile.name)" title="{{getProfileTitle(profile)}}"><span yellowdogxy-profile-inline="profile" options="availableProfiles" disp-name="dispNameFilter"></span></a></li>
+        </ul>
+      </li>
+      <li class="divider"></li>
+      <li><a href="#" role="button" ng-click="openOptions()" data-shortcut="option"><span class="glyphicon glyphicon-wrench"></span> <span>{{'popup_showOptions' | tr}}</span></a></li>
+    </ul>
+    <form class="condition-form" name="conditionForm" style="display: none;" ng-style="{display: showConditionForm ? &quot;block&quot; : &quot;none&quot;}" ng-submit="addCondition(rule.condition, rule.profileName)">
+      <fieldset>
+        <legend>{{'popup_addConditionTo' | tr}} <span class="profile-inline"><span yellowdogxy-profile-inline="currentProfile" options="availableProfiles" disp-name="dispNameFilter"></span></span>
+        </legend>
+        <div class="form-group">
+          <label>{{'options_conditionType' | tr}} 
+            <button class="btn btn-link btn-sm clear-padding" type="button" ng-click="openConditionHelp()">{{"options_showConditionTypeHelp" | tr}} <span class="glyphicon glyphicon-new-window"></span>
+            </button>
+          </label>
+          <select class="form-control" ng-model="rule.condition.conditionType">
+            <option value="HostWildcardCondition">{{'condition_HostWildcardCondition' | tr}}</option>
+            <option value="HostRegexCondition">{{'condition_HostRegexCondition' | tr}}</option>
+            <option value="UrlWildcardCondition">{{'condition_UrlWildcardCondition' | tr}}</option>
+            <option value="UrlRegexCondition">{{'condition_UrlRegexCondition' | tr}}</option>
+            <option value="KeywordCondition">{{'condition_KeywordCondition' | tr}}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>{{'options_conditionDetails' | tr}}</label>
+          <input class="form-control condition-details" type="text" required ng-model="rule.condition.pattern" autofocus>
+        </div>
+        <div class="form-group">
+          <label>{{'options_resultProfile' | tr}}</label>
+          <div yellowdogxy-profile-select="validResultProfiles" ng-model="rule.profileName" disp-name="dispNameFilter" options="availableProfiles"></div>
+        </div>
+        <div class="condition-controls">
+          <button class="btn btn-default" type="button" ng-click="returnToMenu()">{{'dialog_cancel' | tr}}</button>
+          <button class="btn btn-primary" type="submit" ng-disabled="conditionForm.$invalid">{{'popup_addCondition' | tr}}</button>
+        </div>
+      </fieldset>
+    </form>
+    <div class="proxy-not-controllable" ng-show="proxyNotControllable">
+      <p class="text-danger">{{'popup_proxyNotControllable_' + proxyNotControllable | tr}}</p>
+      <p class="help-block">{{('popup_proxyNotControllableDetails_' + proxyNotControllable | tr) || ('popup_proxyNotControllableDetails' | tr)}}</p>
+      <p class="proxy-not-controllable-controls">
+        <button class="btn btn-default" ng-click="closePopup()">{{'dialog_cancel' | tr}}</button>
+        <button class="btn btn-primary" ng-click="openManage()">{{'popup_proxyNotControllableManage' | tr}}</button>
+      </p>
+    </div>
+    <div class="request-info-details" ng-show="showRequestInfo"></div>
+    <form class="request-info-details" style="display: none;" ng-style="{display: showRequestInfo ? &quot;block&quot; : &quot;none&quot;}" ng-submit="addConditionForDomains(domainsForCondition, profileForDomains)">
+      <fieldset>
+        <legend ng-show="!!currentProfileCanAddRule">{{'popup_addConditionTo' | tr}} <span class="profile-inline"><span yellowdogxy-profile-inline="currentProfile" options="availableProfiles" disp-name="dispNameFilter"></span></span>
+        </legend>
+        <legend ng-show="!currentProfileCanAddRule">{{'popup_requestErrorHeading' | tr}} </legend>
+        <div class="text-warning">{{'popup_requestErrorWarning' | tr}}</div>
+        <p class="help-block">{{'popup_requestErrorWarningHelp' | tr}}</p>
+        <p class="help-block" ng-show="!!currentProfileCanAddRule">{{'popup_requestErrorAddCondition' | tr}} </p>
+        <div class="checkbox" ng-repeat="domain in requestInfo.domains track by domain.domain">
+          <label>
+            <input type="checkbox" ng-model="domainsForCondition[domain.domain]" autofocus ng-if="$index === 0">
+            <input type="checkbox" ng-model="domainsForCondition[domain.domain]" ng-if="$index &gt; 0"><span class="label label-warning">{{domain.errorCount}}</span> {{domain.domain}}
+          </label>
+        </div>
+        <div class="form-group" ng-show="!!currentProfileCanAddRule">
+          <label>{{'options_resultProfileForSelectedDomains' | tr}}</label>
+          <div yellowdogxy-profile-select="validResultProfiles" ng-model="profileForDomains" disp-name="dispNameFilter" options="availableProfiles"></div>
+        </div>
+        <p class="help-block" ng-show="!currentProfileCanAddRule">{{'popup_requestErrorCannotAddCondition' | tr}}</p>
+        <div class="condition-controls">
+          <button class="btn btn-default" type="button" ng-click="returnToMenu()">{{'dialog_cancel' | tr}}</button>
+          <button class="btn btn-primary" type="submit" ng-show="!!currentProfileCanAddRule">{{'popup_addCondition' | tr}}</button>
+          <button class="btn btn-default pull-right" type="button" ng-show="!currentProfileCanAddRule" ng-click="openOptions(&quot;#/general&quot;)">{{'popup_configureMonitorWebRequests' | tr}}</button>
+        </div>
+      </fieldset>
+    </form>
+    <script src="js/log_error.js"></script>
+    <script src="lib/jquery/jquery.min.js"></script>
+    <script src="lib/angular/angular.min.js"></script>
+    <script src="lib/angular-bootstrap/ui-bootstrap-tpls.min.js"></script>
+    <script src="lib/angular-ui-utils/validate.min.js"></script>
+    <script src="js/target_web.js"></script>
+    <script src="js/decoration.js"></script>
+    <script src="js/popup.js"></script>
+  </body>
+</html>

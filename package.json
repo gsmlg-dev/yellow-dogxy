@@ -1,0 +1,20 @@
+{
+  "name": "yellowdogxy",
+  "private": true,
+  "type": "commonjs",
+  "trustedDependencies": [
+    "tldjs"
+  ],
+  "workspaces": [
+    "yellow-dogxy-build",
+    "yellow-dogxy-pac",
+    "yellow-dogxy-target",
+    "yellow-dogxy-web",
+    "yellow-dogxy-extension"
+  ],
+  "scripts": {
+    "build": "bun run --cwd yellow-dogxy-build build",
+    "test": "bun run --cwd yellow-dogxy-build test",
+    "release": "bun run --cwd yellow-dogxy-build release"
+  }
+}
