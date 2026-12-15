@@ -188,6 +188,9 @@ msgstr "Missing '@with result' directive!"
 msgid "ruleList_error_unknownProfile"
 msgstr "Unknown profile: $PROFILE$"
 
+msgid "ruleList_error_circularReference"
+msgstr "Selecting $PROFILE$ would create a circular reference."
+
 msgid "ruleList_error_missingResultProfile"
 msgstr "Missing result profile name at Line $LNO$: $SOURCE$"
 

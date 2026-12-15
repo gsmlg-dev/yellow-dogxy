@@ -1,6 +1,6 @@
 const YellowDogxyTarget = require('yellow-dogxy-target');
 const {
-  Promise
+  Promise, YellowDogxyPac
 } = YellowDogxyTarget;
 const ProxyAuth = require('./proxy_auth');
 
@@ -8,7 +8,9 @@ class ProxyImpl {
   constructor(log) {
     this.log = log;
     this._proxyAuth = new ProxyAuth(this.log);
-    this._proxyAuth.listen();
+  }
+  listenForAuth(ready) {
+    this._proxyAuth.listen(ready);
   }
   static isSupported() { return false; }
   applyProfile(profile, meta) { return Promise.reject(); }
@@ -24,8 +26,6 @@ class ProxyImpl {
   }
   setProxyAuth(profile, options) {
     return Promise.try(() => {
-      if (this._proxyAuth == null) { this._proxyAuth = new ProxyAuth(this.log); }
-      this._proxyAuth.listen();
       const referenced_profiles = [];
       const ref_set = YellowDogxyPac.Profiles.allReferenceSet(profile,
         options, {profileNotFound: this._profileNotFound.bind(this)});
@@ -45,10 +45,10 @@ class ProxyImpl {
       {profileNotFound: this._profileNotFound.bind(this)});
     ast = YellowDogxyPac.PacGenerator.compress(ast);
     const script = YellowDogxyPac.PacGenerator.ascii(ast.print_to_string());
-    let profileName = YellowDogxyPac.PacGenerator.ascii(JSON.stringify(meta.name));
-    profileName = profileName.replace(/\*/g, '\\u002a');
-    profileName = profileName.replace(/\\/g, '\\u002f');
-    const prefix = `/*YellowDogxyProfile*${profileName}*${meta.revision}*/`;
+    const profileName = YellowDogxyPac.PacGenerator.ascii(JSON.stringify(meta.name))
+      .replace(/\*/g, '\\u002a');
+    const revision = encodeURIComponent(String(meta.revision)).replace(/\*/g, '%2A');
+    const prefix = `/*YellowDogxyProfile*${profileName}*${revision}*/`;
     return prefix + script;
   }
 }

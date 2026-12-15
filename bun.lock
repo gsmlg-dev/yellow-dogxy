@@ -19,7 +19,10 @@
         "yellow-dogxy-web": "../yellow-dogxy-web",
       },
       "devDependencies": {
+        "chai": "^1.10.0",
+        "mocha": "^10.8.2",
         "po2json": "^0.4.5",
+        "sinon": "^1.12.2",
         "yellow-dogxy-build": "workspace:*",
       },
     },
@@ -153,7 +156,7 @@
 
     "center-align": ["center-align@0.1.3", "", { "dependencies": { "align-text": "^0.1.3", "lazy-cache": "^1.0.3" } }, "sha512-Baz3aNe2gd2LP2qk5U+sDk/m4oSuwSDcBfayTCTBoWpfIGO5XFxPmjILQII4NGiZjD6DoDI6kf7gKaxkf7s3VQ=="],
 
-    "chai": ["chai@1.9.2", "", { "dependencies": { "assertion-error": "1.0.0", "deep-eql": "0.1.3" } }, "sha512-olRoaitftnzWHFEAza6MXR4w+FfZrOVyV7r7U/Z8ObJefCgL8IuWkAuASJjSXrpP9wvgoL8+1dB9RbMLc2FkNg=="],
+    "chai": ["chai@1.10.0", "", { "dependencies": { "assertion-error": "1.0.0", "deep-eql": "0.1.3" } }, "sha512-E3L9M2SeQU1XagJkE9KJyTAXXHKJkJ1EsKkFp0Rl53lYa3mro2PVgYHNiCb2YRa2nUeyg7aqmI1EIcSBayNd5w=="],
 
     "chalk": ["chalk@0.5.1", "", { "dependencies": { "ansi-styles": "^1.1.0", "escape-string-regexp": "^1.0.0", "has-ansi": "^0.1.0", "strip-ansi": "^0.3.0", "supports-color": "^0.2.0" } }, "sha512-bIKA54hP8iZhyDT81TOsJiQvR1gW+ZYSXFaZUAvoD4wCHdbHY2actmpTE4x344ZlFqHbvoxKOaESULTZN2gstg=="],
 
@@ -521,7 +524,7 @@
 
     "wrap-ansi/strip-ansi": ["strip-ansi@6.0.1", "", { "dependencies": { "ansi-regex": "^5.0.1" } }, "sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A=="],
 
-    "yellow-dogxy-target/chai": ["chai@1.10.0", "", { "dependencies": { "assertion-error": "1.0.0", "deep-eql": "0.1.3" } }, "sha512-E3L9M2SeQU1XagJkE9KJyTAXXHKJkJ1EsKkFp0Rl53lYa3mro2PVgYHNiCb2YRa2nUeyg7aqmI1EIcSBayNd5w=="],
+    "yellow-dogxy-pac/chai": ["chai@1.9.2", "", { "dependencies": { "assertion-error": "1.0.0", "deep-eql": "0.1.3" } }, "sha512-olRoaitftnzWHFEAza6MXR4w+FfZrOVyV7r7U/Z8ObJefCgL8IuWkAuASJjSXrpP9wvgoL8+1dB9RbMLc2FkNg=="],
 
     "cli/glob/minimatch": ["minimatch@0.3.0", "", { "dependencies": { "lru-cache": "2", "sigmund": "~1.0.0" } }, "sha512-WFX1jI1AaxNTZVOHLBVazwTWKaQjoykSzCBNXB72vDTCzopQGtyP91tKdFK5cv1+qMwPyiTu1HqUriqplI8pcA=="],
 

@@ -170,6 +170,9 @@ msgstr "语法错误：缺少 '@with result' 指令！"
 msgid "ruleList_error_unknownProfile"
 msgstr "未找到此情景模式: $PROFILE$"
 
+msgid "ruleList_error_circularReference"
+msgstr "选择情景模式“$PROFILE$”会导致循环引用。"
+
 msgid "ruleList_error_missingResultProfile"
 msgstr "语法错误：缺少结果情景模式名称。 行号 $LNO$: $SOURCE$"
 

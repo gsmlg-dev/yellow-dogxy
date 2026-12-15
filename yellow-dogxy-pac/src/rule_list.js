@@ -83,22 +83,14 @@ module.exports = (exports = {
     directReferenceSet({ruleList, matchProfileName, defaultProfileName}) {
       const text = ruleList.trim();
       const switchy = exports['Switchy'];
-      const parser = switchy.getParser(text);
-      if (parser !== 'parseRules') { return; }
-      if (!/(^|\n)@with\s+results?(\r|\n|$)/i.test(text)) { return; }
+      if (switchy.getParser(text) !== 'parseRules' || !/@with /i.test(text)) { return; }
+      const {rules, withResult, exclusiveProfile} = switchy._parseRules(text,
+        matchProfileName, defaultProfileName, {source: false});
+      if (!withResult) { return; }
       const refs = {};
-      for (var line of Array.from(text.split(/\n|\r/))) {
-        line = line.trim();
-        if (switchy.specialLineStart.indexOf(line[0]) < 0) {
-          var profile;
-          var iSpace = line.lastIndexOf(' +');
-          if (iSpace < 0) {
-            profile = defaultProfileName || 'direct';
-          } else {
-            profile = line.substr(iSpace + 2).trim();
-          }
-          refs['+' + profile] = profile;
-        }
+      refs['+' + exclusiveProfile] = exclusiveProfile;
+      for (const rule of rules) {
+        refs['+' + rule.profileName] = rule.profileName;
       }
       return refs;
     },
@@ -222,7 +214,11 @@ module.exports = (exports = {
       return exclusive_rules.concat(normal_rules);
     },
 
-    parseRules(text, matchProfileName, defaultProfileName, args = {}) {
+    parseRules(text, matchProfileName, defaultProfileName, args) {
+      return exports['Switchy']._parseRules(text, matchProfileName, defaultProfileName, args).rules;
+    },
+
+    _parseRules(text, matchProfileName, defaultProfileName, args = {}) {
       let error, rule;
       const {strict} = args;
       if (strict) {
@@ -338,7 +334,7 @@ module.exports = (exports = {
           rule.profileName = exclusiveProfile;
         }
       }
-      return rules;
+      return {rules, withResult, exclusiveProfile};
     }
   }
 });

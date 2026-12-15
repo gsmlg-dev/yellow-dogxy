@@ -3,11 +3,6 @@ const YellowDogxyTarget = require('yellow-dogxy-target');
 const {
   YellowDogxyPac
 } = YellowDogxyTarget;
-const {
-  Promise
-} = YellowDogxyTarget;
-const root = typeof self !== 'undefined' ? self : this;
-const NativePromise = root.Promise;
 
 module.exports = (ProxyAuth = (function() {
   ProxyAuth = class ProxyAuth {
@@ -23,7 +18,7 @@ module.exports = (ProxyAuth = (function() {
       this._requests = {};
       this.log = log;
     }
-    listen() {
+    listen(ready) {
       if (this.listening) { return; }
       if (!chrome.webRequest) {
         this.log.error('Proxy auth disabled! No webRequest permission.');
@@ -33,8 +28,7 @@ module.exports = (ProxyAuth = (function() {
         this.log.error('Proxy auth disabled! onAuthRequired not available.');
         return;
       }
-      const listener = details => NativePromise.resolve(this.authHandler(details));
-      const addAuthListener = function(spec) {
+      const addAuthListener = (spec, listener) => {
         chrome.webRequest.onAuthRequired.addListener(
           listener,
           {urls: ['<all_urls>']},
@@ -44,13 +38,20 @@ module.exports = (ProxyAuth = (function() {
       };
       let added = false;
       try {
-        added = addAuthListener(['asyncBlocking']);
+        added = addAuthListener(['asyncBlocking'], (details, respond) => {
+          if (details.isProxy && ready) {
+            // A 407 can be the first event after service worker suspension.
+            ready.then(() => respond(this.authHandler(details)), () => respond({}));
+            return;
+          }
+          respond(this.authHandler(details));
+        });
       } catch (err) {
         added = false;
       }
       if (!added) {
         try {
-          added = addAuthListener(['blocking']);
+          added = addAuthListener(['blocking'], details => this.authHandler(details));
         } catch (blockingErr) {
           added = false;
         }

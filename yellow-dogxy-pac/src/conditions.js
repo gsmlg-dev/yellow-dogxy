@@ -461,7 +461,7 @@ module.exports = (exports = {
           if (server.charCodeAt(0) === '.'.charCodeAt(0)) {
             server = '*' + server;
           }
-          cache.normalizedPattern = server;
+          cache.normalizedPattern += server;
         }
 
         if (matchPort) {
@@ -641,25 +641,10 @@ module.exports = (exports = {
         // to isInNet. Otherwise an expensive dns lookup might be triggered.
         const hostLooksLikeIp =
           cache.addr.v4 ?
-            // For performance reasons, we just check the last character of host.
-            // If it's a digit, we assume that host is valid IPv4 address.
-            new U2.AST_Binary({
-              left: new U2.AST_Sub({
-                expression: new U2.AST_SymbolRef({name: 'host'}),
-                property: new U2.AST_Binary({
-                  left: new U2.AST_Dot({
-                    expression: new U2.AST_SymbolRef({name: 'host'}),
-                    property: 'length'
-                  }),
-                  operator: '-',
-                  right: new U2.AST_Number({value: 1})
-                })
-              }),
-              operator: '>=',
-              right: new U2.AST_Number({value: 0})
-            })
+            // Reuse the IPv4 parser's pattern without its stateful global flag.
+            this.regTest('host', new RegExp(IP.v4.RE_ADDRESS.source))
           :
-            // Likewise, we assume that host is valid IPv6 if it contains colons.
+            // IPv6 literals contain colons.
             new U2.AST_Binary({
               left: new U2.AST_Call({
                 expression: new U2.AST_Dot({

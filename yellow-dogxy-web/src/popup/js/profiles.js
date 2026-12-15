@@ -78,7 +78,7 @@
 
   function showMenuForExternalProfile(state) {
     var profile = state.externalProfile;
-    profile.name = YellowDogxyTargetPopup.getMessage('popup_externalProfile')
+    profile.name = YellowDogxyTargetPopup.getMessage('popup_externalProfile');
     var profileDisp = createMenuItemForProfile(profile);
 
     var link = profileDisp.querySelector('a');
@@ -139,7 +139,7 @@
     var profilesEnd = document.getElementById('js-profiles-end');
     var profilesContainer = profilesEnd.parentElement;
     var profileCount = 0;
-    var charCodeUnderscore = '_'.charCodeAt(0)
+    var charCodeUnderscore = '_'.charCodeAt(0);
     var profiles = Object.keys(state.availableProfiles).map(function(key) {
       return state.availableProfiles[key];
     }).sort(compareProfile);
@@ -204,7 +204,7 @@
 
     var iconClass = iconForProfileType[targetProfile.profileType];
     var icon = profileDisp.querySelector('.glyphicon');
-    icon.setAttribute('class', 'glyphicon ' + iconClass)
+    icon.setAttribute('class', 'glyphicon ' + iconClass);
     icon.style.color = targetProfile.color;
     if (targetProfile !== profile) {
       icon.classList.add('yd-virtual-profile-icon');

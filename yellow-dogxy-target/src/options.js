@@ -5,6 +5,11 @@ const Storage = require('./storage');
 const YellowDogxyPac = require('yellow-dogxy-pac');
 const jsondiffpatch = require('jsondiffpatch');
 
+// MV3 stores runtime state, logs and options in the same local storage area.
+const isOptionKey = key => key === 'schemaVersion' || key[0] === '-' || key[0] === '+';
+const optionsOnly = items => Object.fromEntries(
+  Object.entries(items).filter(([key]) => isOptionKey(key)));
+
 class ProfileNotExistError extends Error {
   constructor(profileName) {
     super(`Profile ${profileName} does not exist!`);
@@ -57,6 +62,7 @@ class Options {
    * @returns {{}} The transformed value
    */
   static transformValueForSync(value, key) {
+    if (!isOptionKey(key)) { return; }
     if (key[0] === '+') {
       if (YellowDogxyPac.Profiles.updateUrl(value)) {
         const profile = {};
@@ -71,27 +77,22 @@ class Options {
     return value;
   }
 
-  constructor(options, _storage, _state, log, sync, proxyImpl) {
+  constructor(options, _storage, _state, log, sync, proxyImpl, session) {
     this._setOptions = this._setOptions.bind(this);
-    this._storage = _storage;
-    this._state = _state;
+    this._storage = _storage || new Storage();
+    this._state = _state || new Storage();
     this.log = log;
     this.sync = sync;
+    if (sync) { sync.isOptionKey = isOptionKey; }
     this.proxyImpl = proxyImpl;
     this._options = {};
-    this._tempProfileRules = {};
-    this._tempProfileRulesByProfile = {};
-    if (this._storage == null) { this._storage = Storage(); }
-    if (this._state == null) { this._state = Storage(); }
+    this._session = session;
+    this._tempRules = [];
     if (this.log == null) { this.log = Log; }
     if ((options == null)) {
       this.init();
     } else {
-      this.ready = this._storage.remove().then(() => {
-        return this._storage.set(options);
-      }).then(() => {
-        return this.init();
-      });
+      this.ready = this._replaceOptions(options).then(() => this.init());
     }
   }
 
@@ -101,100 +102,63 @@ class Options {
    * @param {number=3} args.retry Number of retries before giving up.
    * @returns {Promise<YellowDogxyOptions>} The loaded options
    */
-  loadOptions({retry} = {}) {
-    if (retry == null) { retry = 3; }
+  loadOptions({retry = 3} = {}) {
     this._syncWatchStop?.();
     this._syncWatchStop = null;
     this._watchStop?.();
     this._watchStop = null;
 
-    const loadRaw = (() => {
-      if (typeof options !== 'undefined' && options !== null) { return Promise.resolve(options); } else {
-      if (!this.sync?.enabled) {
-        if ((this.sync == null)) {
-          this._state.set({'syncOptions': 'unsupported'});
-        }
-        return this._storage.get(null);
-      } else {
-        this._state.set({'syncOptions': 'sync'});
-        this._syncWatchStop = this.sync.watchAndPull(this._storage);
-        return this.sync.copyTo(this._storage).catch(Storage.StorageUnavailableError, () => {
-          console.error('Warning: Sync storage is not available in this ' +
-            'browser! Disabling options sync.');
-          this._syncWatchStop?.();
-          this._syncWatchStop = null;
-          this.sync = null;
-          return this._state.set({'syncOptions': 'unsupported'});
-        }).then(() => {
-          return this._storage.get(null);
-        });
-      }
-    }
-    })();
+    const read = (operation, remaining = retry) => operation().catch(error => {
+      if (remaining <= 0 || error instanceof Storage.StorageUnavailableError) { throw error; }
+      return read(operation, remaining - 1);
+    });
+    const pull = this.sync?.enabled ?
+      read(() => this.sync.copyTo(this._storage)).catch(error => {
+        this.log.error(error);
+        // Keep the saved preference for the next worker start. Never push a
+        // local snapshot if we could not first reconcile it with the remote.
+        this.sync.enabled = false;
+        if (error instanceof Storage.StorageUnavailableError) { this.sync = null; }
+      }) : Promise.resolve();
 
-    return this.optionsLoaded = loadRaw.then(options => {
-      return this.upgrade(options);
-    }).then((...args) => {
-      const [options, changes] = Array.from(args[0]);
-      return this._storage.apply({changes}).return(options);
+    return this.optionsLoaded = pull.then(() => read(() => this._storage.get(null))).then(stored => {
+      // The extension's legacy upgrader still needs the original config and profiles.
+      return this.upgrade(stored).catch(NoOptionsError, error => {
+        if (Object.keys(stored).some(isOptionKey)) { throw error; }
+        return this._firstRunOptions();
+      });
+    }).then(([options, changes]) => {
+      return this._storage.apply({changes: optionsOnly(changes)}).return(optionsOnly(options));
     }).tap(options => {
       this._options = options;
       this._watchStop = this._watch();
-      // Try to set syncOptions to some value if not initialized.
+      if (!this.sync) { return this._state.set({syncOptions: 'unsupported'}); }
+      if (this.sync.enabled) {
+        this._syncWatchStop = this.sync.watchAndPull(this._storage);
+        return this._state.set({syncOptions: 'sync'});
+      }
       return this._state.get({'syncOptions': ''}).then(({syncOptions}) => {
         if (syncOptions) { return; }
-        this._state.set({'syncOptions': 'conflict'});
-        return this.sync.storage.get('schemaVersion').then(({schemaVersion}) => {
-          if (!schemaVersion) { return this._state.set({'syncOptions': 'pristine'}); }
+        return this.sync.storage.get('schemaVersion').then(
+          ({schemaVersion}) => this._state.set({syncOptions: schemaVersion ? 'conflict' : 'pristine'}),
+          () => this._state.set({syncOptions: 'conflict'}));
       });
     });
-    }).catch(e => {
-      if (!(retry > 0)) { return Promise.reject(e); }
+  }
 
-      const getFallbackOptions = Promise.resolve().then(() => {
-        if (e instanceof NoOptionsError) {
-          this._state.get({
-            'firstRun': 'new'
-          }).then(items => this._state.set(items));
-          if (this.sync == null) { return null; }
-          return this._state.get({'syncOptions': ''}).then(({syncOptions}) => {
-            if (syncOptions === 'conflict') { return; }
-            // Try to fetch options from sync storage.
-            return this.sync.storage.get(null).then(options => {
-              if (!options['schemaVersion']) {
-                this._state.set({'syncOptions': 'pristine'});
-                return null;
-              } else {
-                this._state.set({'syncOptions': 'sync'});
-                this.sync.enabled = true;
-                this.log.log('Options#loadOptions::fromSync', options);
-                return options;
-              }
-            }).catch(() => null);
-          });
-        } else {
-          this.log.error(e.stack);
-          // Some serious error happened when loading options. Disable syncing
-          // and use fallback options.
-          this._state.remove(['syncOptions']);
-          return null;
-        }
-      });
-
-      return getFallbackOptions.then(options => {
-        let prevEnabled;
-        if (options == null) { options = this.parseOptions(this.getDefaultOptions()); }
-        if (this.sync != null) {
-          prevEnabled = this.sync.enabled;
-          this.sync.enabled = false;
-        }
-        return this._storage.remove().then(() => {
-          return this._storage.set(options);
-        }).then(() => {
-          if (this.sync != null) { this.sync.enabled = prevEnabled; }
-          return this.loadOptions({retry: retry - 1});
+  _firstRunOptions() {
+    const defaults = this.getDefaultOptions();
+    return this._state.get({firstRun: 'new', syncOptions: ''}).tap(({firstRun}) => {
+      return this._state.set({firstRun});
+    }).then(({syncOptions}) => {
+      if (!this.sync || syncOptions === 'conflict') { return [defaults, defaults]; }
+      return this.sync.storage.get(null).then(remote => {
+        if (!remote.schemaVersion) { return [defaults, defaults]; }
+        return this.upgrade(optionsOnly(remote)).then(([options]) => {
+          this.sync.enabled = true;
+          return this.sync.copyTo(this._storage, options).return([options, {}]);
         });
-      });
+      }, () => [defaults, defaults]);
     });
   }
 
@@ -203,29 +167,23 @@ class Options {
    * @returns {Promise<YellowDogxyOptions>} A promise that is fulfilled on ready.
    */
   init() {
-    this.ready = this.loadOptions().then(() => {
-      if (this._options['-startupProfileName']) {
-        return this.applyProfile(this._options['-startupProfileName']);
-      } else {
-        return this._state.get({
-          'currentProfileName': this.fallbackProfileName,
-          'isSystemProfile': false
-        }).then(st => {
-          if (st['isSystemProfile']) {
-            return this.applyProfile('system');
-          } else {
-            return this.applyProfile(st['currentProfileName'] || this.fallbackProfileName);
-          }
-      });
+    // An empty rule list is also the marker that this browser session has started.
+    let resumed = false;
+    this.ready = this.loadOptions().then(() => Promise.join(
+      this._state.get({currentProfileName: this.fallbackProfileName, isSystemProfile: false}),
+      this._session ? this._session.get('tempRules') : {},
+      (state, {tempRules}) => {
+        resumed = Array.isArray(tempRules);
+        this._tempRules = tempRules || [];
+        const startup = !resumed && this._options['-startupProfileName'];
+        const current = state.isSystemProfile ? 'system' : state.currentProfileName;
+        return this.applyProfile(startup || current || this.fallbackProfileName, {update: false})
+          .catch(err => {
+            if (!(err instanceof ProfileNotExistError)) { this.log.error(err); }
+            return this.applyProfile(this.fallbackProfileName, {update: false});
+          });
       }
-    }).catch(err => {
-      if (!(err instanceof ProfileNotExistError)) {
-        this.log.error(err);
-      }
-      return this.applyProfile(this.fallbackProfileName);
-    }).catch(err => {
-      return this.log.error(err);
-    }).then(() => this.getAll());
+    )).then(() => this.getAll());
 
     this.ready.then(() => {
       if (this.sync?.enabled) { this.sync.requestPush(this._options); }
@@ -234,10 +192,10 @@ class Options {
         if (firstRun) { return this.onFirstRun(firstRun); }
       });
 
-      if (this._options['-downloadInterval'] > 0) {
+      if (!resumed && this._options['-downloadInterval'] > 0) {
         return this.updateProfile();
       }
-    });
+    }).catch(err => this.log.error(err));
 
     return this.ready;
   }
@@ -267,6 +225,9 @@ class Options {
    */
   upgrade(options, changes) {
     if (changes == null) { changes = {}; }
+    if (!Object.keys(options || {}).some(isOptionKey)) {
+      return Promise.reject(new NoOptionsError());
+    }
     let version = options?.['schemaVersion'];
     if (version === 1) {
       let autoDetectUsed = false;
@@ -322,6 +283,15 @@ class Options {
     return options;
   }
 
+  _replaceOptions(items) {
+    const options = optionsOnly(items);
+    YellowDogxyPac.Profiles.assertNoCycles(options);
+    return this._storage.get(null).then(stored => {
+      const obsolete = Object.keys(stored).filter(key => isOptionKey(key) && !(key in options));
+      return this._storage.set(options).then(() => this._storage.remove(obsolete));
+    });
+  }
+
   /**
    * Reset the options to the given options or initial options.
    * @param {?YellowDogxyOptions} options The options to set. Defaults to initial.
@@ -330,17 +300,11 @@ class Options {
   reset(options) {
     this.log.method('Options#reset', this, arguments);
     if (options == null) { options = this.getDefaultOptions(); }
-    return this.upgrade(this.parseOptions(options)).then((...args) => {
-      // Disable syncing when resetting to avoid affecting sync storage.
-      const [opt] = Array.from(args[0]);
-      if (this.sync != null) { this.sync.enabled = false; }
-      this._state.remove(['syncOptions']);
-      return this._storage.remove().then(() => {
-        return this._storage.set(opt);
-      }).then(() => {
-        return this.init();
-      });
-    });
+    return this.upgrade(this.parseOptions(options)).then(([opt]) => this._replaceOptions(opt))
+      .then(() => {
+        this._stopSync();
+        return this._state.remove(['syncOptions', 'syncedProfiles']);
+      }).then(() => this._session?.remove('tempRules')).then(() => this.init());
   }
 
   /**
@@ -359,7 +323,7 @@ class Options {
    * Return all options.
    * @returns {?YellowDogxyOptions} The options.
    */
-  getAll() { return this._options; }
+  getAll() { return optionsOnly(this._options); }
 
   /**
    * Get profile by name.
@@ -376,19 +340,22 @@ class Options {
     if (!patch) { return; }
     this.log.method('Options#patch', this, arguments);
     
-    this._options = jsondiffpatch.patch(this._options, patch);
-    // Only set the keys whose values have changed.
-    const changes = {};
-    for (var key of Object.keys(patch || {})) {
-      var delta = patch[key];
-      if ((delta.length === 3) && (delta[1] === 0) && (delta[2] === 0)) {
-        // [previousValue, 0, 0] indicates that the key was removed.
-        changes[key] = undefined;
-      } else {
-        changes[key] = this._options[key];
-      }
+    // jsondiffpatch mutates its input. Validate the candidate before replacing
+    // any live rule, keeping the current configuration usable after rejection.
+    const delta = optionsOnly(patch);
+    const keys = Object.keys(delta);
+    const candidate = {...this._options};
+    for (const key of keys) {
+      if (key in candidate) { candidate[key] = structuredClone(candidate[key]); }
     }
-
+    jsondiffpatch.patch(candidate, delta);
+    const changes = {};
+    for (const key of keys) {
+      if (key[0] === '+' && candidate[key]) {
+        YellowDogxyPac.Profiles.allReferenceSet(candidate[key], candidate, {profileNotFound: 'ignore'});
+      }
+      changes[key] = candidate[key];
+    }
     return this._setOptions(changes);
   }
 
@@ -644,81 +611,56 @@ class Options {
    * @param {{}=undefined} options.reason will be passed to currentProfileChanged
    * @returns {Promise} A promise which is fulfilled when the profile is applied.
    */
-  applyProfile(name, options) {
-    let applyProxy, key;
+  applyProfile(name, options = {}) {
     this.log.method('Options#applyProfile', this, arguments);
-    const profile = YellowDogxyPac.Profiles.byName(name, this._options);
-    if (!profile) {
-      return Promise.reject(new ProfileNotExistError(name));
-    }
+    return Promise.try(() => {
+      const profile = this.profile(name);
+      if (!profile) { throw new ProfileNotExistError(name); }
 
-    this._currentProfileName = profile.name;
-    this._isSystem = options?.system || (profile.profileType === 'SystemProfile');
-    this._watchingProfiles = YellowDogxyPac.Profiles.allReferenceSet(profile, this._options,
-      {profileNotFound: this._profileNotFound.bind(this)});
-
-    this._state.set({
-      'currentProfileName': this._currentProfileName,
-      'isSystemProfile': this._isSystem,
-      'currentProfileCanAddRule':
-        (profile.rules != null) && (profile.profileType !== 'VirtualProfile')
-    });
-    this._setAvailableProfiles();
-
-    this.currentProfileChanged(options?.reason);
-    if ((options != null) && (options.proxy === false)) {
-      return Promise.resolve();
-    }
-    this._tempProfileActive = false;
-    if ((this._tempProfile != null) && YellowDogxyPac.Profiles.isIncludable(profile)) {
-      this._tempProfileActive = true;
-      if (this._tempProfile.defaultProfileName !== profile.name) {
-        this._tempProfile.defaultProfileName = profile.name;
-        this._tempProfile.color = profile.color;
-        YellowDogxyPac.Profiles.updateRevision(this._tempProfile);
+      const rules = (options.tempRules || this._tempRules).filter(rule => this.profile(rule.profileName));
+      let effective = profile;
+      if (options.proxy !== false && rules.length && YellowDogxyPac.Profiles.isIncludable(profile)) {
+        effective = YellowDogxyPac.Profiles.create({
+          name: '',
+          profileType: 'SwitchProfile',
+          defaultProfileName: profile.name,
+          color: profile.color,
+          rules
+        });
+        YellowDogxyPac.Profiles.updateRevision(effective);
       }
+      const watching = YellowDogxyPac.Profiles.allReferenceSet(effective, this._options,
+        {profileNotFound: this._profileNotFound.bind(this)});
+      const applied = options.proxy === false ? null :
+        this.proxyImpl.applyProfile(effective, profile, this._options);
 
-      const removedKeys = [];
-      for (key of Object.keys(this._tempProfileRulesByProfile || {})) {
-        var list = this._tempProfileRulesByProfile[key];
-        if (!YellowDogxyPac.Profiles.byKey(key, this._options)) {
-          removedKeys.push(key);
-          for (var rule of Array.from(list)) {
-            rule.profileName = null;
-            this._tempProfile.rules.splice(this._tempProfile.rules.indexOf(rule), 1);
-          }
+      // Keep both the popup and rule matching on the last accepted profile until
+      // the browser has acknowledged the new settings.
+      return Promise.resolve(applied).then(() => {
+        this._currentProfileName = profile.name;
+        this._isSystem = options.system || profile.profileType === 'SystemProfile';
+        this._watchingProfiles = watching;
+        this._tempRules = rules;
+        this._tempProfileActive = effective !== profile;
+        this._tempProfile = this._tempProfileActive ? effective : null;
+        this.currentProfileChanged(options.reason);
+
+        return Promise.all([
+          this._state.set({
+            currentProfileName: profile.name,
+            isSystemProfile: this._isSystem,
+            currentProfileCanAddRule: profile.rules != null && profile.profileType !== 'VirtualProfile'
+          }),
+          this._setAvailableProfiles(),
+          this._session?.set({tempRules: rules})
+        ]);
+      }).then(() => {
+        if (options.proxy !== false && options.update !== false &&
+            this._options['-downloadInterval'] > 0 && this._currentProfileName === profile.name) {
+          this.updateProfile(Object.values(watching)).catch(err => this.log.error(err));
         }
-      }
-      if (removedKeys.length > 0) {
-        for (key of Array.from(removedKeys)) {
-          delete this._tempProfileRulesByProfile[key];
-        }
-        YellowDogxyPac.Profiles.updateRevision(this._tempProfile);
-      }
-
-      this._watchingProfiles = YellowDogxyPac.Profiles.allReferenceSet(this._tempProfile,
-        this._options, {profileNotFound: this._profileNotFound.bind(this)});
-
-      applyProxy = this.proxyImpl.applyProfile(this._tempProfile, profile, this._options);
-    } else {
-      applyProxy = this.proxyImpl.applyProfile(profile, profile, this._options);
-    }
-
-    if ((options != null) && (options.update === false)) { return applyProxy; }
-
-    applyProxy.then(() => {
-      if (!(this._options['-downloadInterval'] > 0)) { return; }
-      if (this._currentProfileName !== profile.name) { return; }
-      const updateProfiles = [];
-      for (key in this._watchingProfiles) {
-        name = this._watchingProfiles[key];
-        updateProfiles.push(name);
-      }
-      if (updateProfiles.length > 0) {
-        return this.updateProfile(updateProfiles);
-      }
+      });
     });
-    return applyProxy;
   }
 
   /**
@@ -811,10 +753,11 @@ class Options {
           // rejected by fetchUrl and will not end up here.
           // So empty data indicates success without any update (e.g. 304).
           if (!data) { return profile; }
-          profile = YellowDogxyPac.Profiles.byKey(key, this._options);
-          profile.lastUpdate = new Date().toISOString();
+          const current = YellowDogxyPac.Profiles.byKey(key, this._options);
+          if (!current || YellowDogxyPac.Profiles.updateUrl(current) !== url) { return profile; }
+          profile = {...current, lastUpdate: new Date().toISOString()};
           if (YellowDogxyPac.Profiles.update(profile, data)) {
-            YellowDogxyPac.Profiles.dropCache(profile);
+            YellowDogxyPac.Profiles.allReferenceSet(profile, this._options, {profileNotFound: 'ignore'});
             const changes = {};
             changes[key] = profile;
             return this._setOptions(changes).return(profile);
@@ -948,76 +891,29 @@ class Options {
    * @returns {Promise} A promise which is fulfilled when the rule is applied.
    */
   addTempRule(domain, profileName) {
-    let key;
     this.log.method('Options#addTempRule', this, arguments);
     if (!this._currentProfileName) { return Promise.resolve(); }
     const profile = YellowDogxyPac.Profiles.byName(profileName, this._options);
     if (!profile) {
       return Promise.reject(new ProfileNotExistError(profileName));
     }
-    if ((this._tempProfile == null)) {
-      this._tempProfile = YellowDogxyPac.Profiles.create('', 'SwitchProfile');
-      const currentProfile = this.currentProfile();
-      this._tempProfile.color = currentProfile.color;
-      this._tempProfile.defaultProfileName = currentProfile.name;
-    }
-    
-    let changed = false;
-    let rule = this._tempProfileRules[domain];
-    if (rule && rule.profileName) {
-      if (rule.profileName !== profileName) {
-        key = YellowDogxyPac.Profiles.nameAsKey(rule.profileName);
-        const list = this._tempProfileRulesByProfile[key];
-        list.splice(list.indexOf(rule), 1);
+    if (this.queryTempRule(domain) === profileName) { return Promise.resolve(); }
 
-        rule.profileName = profileName;
-        changed = true;
-      }
-    } else {
-      rule = {
-        condition: {
-          conditionType: 'HostWildcardCondition',
-          pattern: '*.' + domain
-        },
-        profileName,
-        isTempRule: true
-      };
-      this._tempProfile.rules.push(rule);
-      this._tempProfileRules[domain] = rule;
-      changed = true;
-    }
-
-    key = YellowDogxyPac.Profiles.nameAsKey(profileName);
-    let rulesByProfile = this._tempProfileRulesByProfile[key];
-    if ((rulesByProfile == null)) {
-      rulesByProfile = (this._tempProfileRulesByProfile[key] = []);
-    }
-    rulesByProfile.push(rule);
-
-    if (changed) {
-      YellowDogxyPac.Profiles.updateRevision(this._tempProfile);
-      return this.applyProfile(this._currentProfileName);
-    } else {
-      return Promise.resolve();
-    }
+    const pattern = '*.' + domain;
+    const rule = {
+      condition: {conditionType: 'HostWildcardCondition', pattern},
+      profileName,
+      isTempRule: true
+    };
+    const tempRules = this._tempRules.slice();
+    const index = tempRules.findIndex(item => item.condition.pattern === pattern);
+    tempRules[index < 0 ? tempRules.length : index] = rule;
+    return this.applyProfile(this._currentProfileName, {tempRules});
   }
 
-  /**
-   * Find a temp rule by domain.
-   * @param {String} domain The domain of the temp rule.
-   * @returns {Promise<?String>} The profile name for the domain, or null if such
-   * rule does not exist.
-   */
   queryTempRule(domain) {
-    const rule = this._tempProfileRules[domain];
-    if (rule) {
-      if (rule.profileName) {
-        return rule.profileName;
-      } else {
-        delete this._tempProfileRules[domain];
-      }
-    }
-    return null;
+    const rule = this._tempRules.find(item => item.condition.pattern === '*.' + domain);
+    return rule?.profileName || null;
   }
 
   /**
@@ -1130,12 +1026,17 @@ class Options {
       return Promise.resolve({profile: this._externalProfile, results: []});
     }
     const results = [];
+    const visited = new Set();
     let profile =
       this._tempProfileActive ?
         this._tempProfile
       :
         YellowDogxyPac.Profiles.byName(this._currentProfileName, this._options);
     while (profile) {
+      if (visited.has(profile)) {
+        return Promise.reject(new YellowDogxyPac.Profiles.ProfileCycleError(profile.name));
+      }
+      visited.add(profile);
       var next;
       lastProfile = profile;
       var result = YellowDogxyPac.Profiles.match(profile, request);
@@ -1166,9 +1067,9 @@ class Options {
     if (this._options['-revertProxyChanges'] && !this._isSystem) {
       if ((profile.name !== this._currentProfileName) && this._currentProfileName) {
         if (!args?.noRevert) {
-          this.applyProfile(this._revertToProfileName);
+          const name = this._revertToProfileName || this._currentProfileName;
           this._revertToProfileName = null;
-          return;
+          return this.applyProfile(name);
         } else {
           if (this._revertToProfileName == null) { this._revertToProfileName = this._currentProfileName; }
         }
@@ -1197,6 +1098,12 @@ class Options {
     }
   }
 
+  _stopSync() {
+    this._syncWatchStop?.();
+    this._syncWatchStop = null;
+    this.sync?.stop();
+  }
+
   /**
    * Switch options syncing on and off.
    * @param {boolean} enabled Whether to enable syncing
@@ -1211,12 +1118,10 @@ class Options {
     }
     return this._state.get({'syncOptions': ''}).then(({syncOptions}) => {
       if (!enabled) {
+        this._stopSync();
         if (syncOptions === 'sync') {
-          this._state.set({'syncOptions': 'conflict'});
+          return this._state.set({'syncOptions': 'conflict'});
         }
-        this.sync.enabled = false;
-        this._syncWatchStop?.();
-        this._syncWatchStop = null;
         return;
       }
 
@@ -1226,23 +1131,23 @@ class Options {
             `Syncing not enabled due to conflict. Retry with force to overwrite \
 local options and enable syncing.`));
         }
-      }
-      if (syncOptions === 'sync') { return; }
-      return this._state.set({'syncOptions': 'sync'}).then(() => {
-        if (syncOptions === 'conflict') {
-          // Try to re-init options from sync.
-          this.sync.enabled = false;
-          return this._storage.remove().then(() => {
+        return this.sync.storage.get(null).then(remote => {
+          if (!remote.schemaVersion) { throw new NoOptionsError(); }
+          return this.upgrade(optionsOnly(remote));
+        }).then(([options]) => this._replaceOptions(options))
+          .then(() => this._state.remove('syncedProfiles'))
+          .then(() => this._session?.remove('tempRules'))
+          .then(() => {
             this.sync.enabled = true;
             return this.init();
           });
-        } else {
-          this.sync.enabled = true;
-          this._syncWatchStop?.();
-          this.sync.requestPush(this._options);
-          this._syncWatchStop = this.sync.watchAndPull(this._storage);
-          return;
-        }
+      }
+      if (syncOptions === 'sync') { return; }
+      return this._state.set({'syncOptions': 'sync'}).then(() => {
+        this.sync.enabled = true;
+        this._syncWatchStop?.();
+        this.sync.requestPush(this._options);
+        this._syncWatchStop = this.sync.watchAndPull(this._storage);
       });
     });
   }
@@ -1256,14 +1161,10 @@ local options and enable syncing.`));
     if ((this.sync == null)) {
       return Promise.reject(new Error('Options syncing is unsupported.'));
     }
-    this.sync.enabled = false;
-    this._syncWatchStop?.();
-    this._syncWatchStop = null;
-    this._state.set({'syncOptions': 'conflict'});
-
-    return this.sync.storage.remove().then(() => {
-      return this._state.set({'syncOptions': 'pristine'});
-    });
+    this._stopSync();
+    return this._state.set({'syncOptions': 'conflict'}).then(() => this.sync.storage.remove())
+      .then(() => this._state.remove('syncedProfiles'))
+      .then(() => this._state.set({'syncOptions': 'pristine'}));
   }
 }
 Options.initClass();

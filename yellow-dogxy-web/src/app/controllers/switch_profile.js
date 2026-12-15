@@ -458,10 +458,15 @@ ${regexpRules}
     if (requireResult && !refs) {
       return setError({reason: 'resultNotEnabled'});
     }
+    const owner = requireResult ? $scope.profile : $scope.attached;
+    const referrers = refs ? YellowDogxyPac.Profiles.referencedBySet(owner, $scope.options) : {};
     for (var key of Object.keys(refs || {})) {
       var name = refs[key];
       if (!YellowDogxyPac.Profiles.byKey(key, $scope.options)) {
         return setError({reason: 'unknownProfile', args: [name]});
+      }
+      if (name === owner.name || key in referrers) {
+        return setError({reason: 'circularReference', args: [name]});
       }
     }
     try {

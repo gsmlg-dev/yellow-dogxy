@@ -5,6 +5,9 @@
   "type": "commonjs",
   "main": "./index.js",
   "devDependencies": {
+    "chai": "^1.10.0",
+    "mocha": "^10.8.2",
+    "sinon": "^1.12.2",
     "yellow-dogxy-build": "workspace:*",
     "po2json": "^0.4.5"
   },
@@ -22,6 +25,7 @@
     "./proxy-script": "./src/js/proxy_script.js"
   },
   "scripts": {
+    "test": "mocha test",
     "build": "bun scripts/build.mjs",
     "zip": "bun scripts/zip.js"
   }

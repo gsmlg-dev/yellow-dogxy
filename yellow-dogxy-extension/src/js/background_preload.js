@@ -1,13 +1,8 @@
 self.UglifyJS_NoUnsafeEval = true;
 
-self.YellowDogxyContextMenuQuickSwitchHandler = () => null;
-
 if (chrome.contextMenus != null) {
   chrome.contextMenus.onClicked.addListener(function(info) {
     switch (info.menuItemId) {
-      case 'enableQuickSwitch':
-        self.YellowDogxyContextMenuQuickSwitchHandler?.(info);
-        break;
       case 'reportIssues':
         self.YellowDogxyDebug?.reportIssue?.();
         break;

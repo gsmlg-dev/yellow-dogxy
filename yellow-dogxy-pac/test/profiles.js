@@ -76,6 +76,45 @@ describe('Profiles', function() {
   describe('#allReferenceSet', function() {
     const profile = Profiles.create('test', 'VirtualProfile');
     profile.defaultProfileName = 'bogus';
+    it('should reject a switch rule that refers to its own profile', function() {
+      const auto = Profiles.create('auto', 'SwitchProfile');
+      auto.rules.push({profileName: 'auto', condition: {conditionType: 'TrueCondition'}});
+      const options = {'+auto': auto};
+      const generate = () => require('../src/pac_generator').script(options, 'auto');
+      generate.should.throw(Profiles.ProfileCycleError, /auto/);
+      Profiles.referencedBySet(auto, options).should.eql({'+auto': 'auto'});
+      Profiles.validResultProfilesFor(auto, options).map(p => p.name).should.eql(['direct']);
+    });
+    it('should reject indirect cycles introduced by a subscribed rule list', function() {
+      const auto = Profiles.create('auto', 'SwitchProfile');
+      auto.defaultProfileName = 'list';
+      const list = Profiles.create('list', 'RuleListProfile');
+      const options = {'+auto': auto, '+list': list};
+      const candidate = {...list, ruleList: '[YellowDogxy Conditions]\n  @with result  \nexample.com +auto\n* +direct'};
+      const check = () => Profiles.allReferenceSet(candidate, options, {profileNotFound: 'ignore'});
+      check.should.throw(Profiles.ProfileCycleError, /list/);
+      options['+list'] = candidate;
+      (() => Profiles.assertNoCycles(options)).should.throw(Profiles.ProfileCycleError, /auto/);
+      Profiles.validResultProfilesFor(auto, options).map(p => p.name).should.eql(['direct']);
+    });
+    it('should allow shared descendants and ignore missing profiles during cycle checks', function() {
+      const auto = Profiles.create('auto', 'SwitchProfile');
+      auto.defaultProfileName = 'left';
+      auto.rules.push({profileName: 'right', condition: {conditionType: 'TrueCondition'}});
+      const left = Profiles.create('left', 'VirtualProfile');
+      const right = Profiles.create('right', 'VirtualProfile');
+      left.defaultProfileName = right.defaultProfileName = 'shared';
+      const shared = Profiles.create('shared', 'VirtualProfile');
+      shared.defaultProfileName = 'missing';
+      const options = {'+auto': auto, '+left': left, '+right': right, '+shared': shared};
+      Profiles.assertNoCycles(options);
+      Profiles.allReferenceSet(auto, options, {profileNotFound: 'ignore'}).should.eql({
+        '+auto': 'auto', '+left': 'left', '+right': 'right', '+shared': 'shared'
+      });
+      Profiles.referencedBySet(shared, options).should.eql({
+        '+left': 'left', '+right': 'right', '+auto': 'auto'
+      });
+    });
     it('should throw if referenced profile does not exist', function() {
       const getAllReferenceSet = () => Profiles.allReferenceSet(profile, {});
       return getAllReferenceSet.should.throw(Error);

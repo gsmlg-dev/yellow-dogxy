@@ -35,6 +35,7 @@ class SettingsProxyImpl extends ProxyImpl {
     if (profile.profileType === 'SystemProfile') {
       // Clear proxy settings, returning proxy control to Chromium.
       return chromeApiPromisify(chrome.proxy.settings, 'clear')({}).then(() => {
+        this._proxyAuth.setProxies([]);
         chrome.proxy.settings.get({}, this._proxyChangeListener.bind(this));
       });
     }
@@ -62,9 +63,11 @@ class SettingsProxyImpl extends ProxyImpl {
         data: this.getProfilePacScript(profile, meta, options)
       };
     }
-    return this.setProxyAuth(profile, options).then(() => chromeApiPromisify(chrome.proxy.settings, 'set')({value: config})).then(() => {
-      chrome.proxy.settings.get({}, this._proxyChangeListener.bind(this));
-    });
+    return chromeApiPromisify(chrome.proxy.settings, 'set')({value: config})
+      .then(() => this.setProxyAuth(profile, options))
+      .then(() => {
+        chrome.proxy.settings.get({}, this._proxyChangeListener.bind(this));
+      });
   }
   _fixedProfileConfig(profile) {
     let protocol;
@@ -171,24 +174,18 @@ class SettingsProxyImpl extends ProxyImpl {
           if (profile) { return profile; }
           // Try to parse the prefix used by this class.
           script = script.trim();
-          const magic = '/*YellowDogxyProfile*';
-          if (script.substr(0, magic.length) === magic) {
-            const end = script.indexOf('*/');
-            if (end > 0) {
-              const i = magic.length;
-              const tokens = script.substring(magic.length, end).split('*');
-              let [profileName, revision] = Array.from(tokens);
-              try {
-                profileName = JSON.parse(profileName);
-              } catch (_) {
-                profileName = null;
-              }
-              if (profileName && revision) {
-                profile = YellowDogxyPac.Profiles.byName(profileName, options);
-                if (YellowDogxyPac.Revision.compare(profile.revision, revision) === 0) {
-                  return profile;
-                }
-              }
+          const header = /^\/\*YellowDogxyProfile\*([^*]+)\*([^*]*)\*\//.exec(script);
+          if (header) {
+            let profileName, revision;
+            try {
+              profileName = JSON.parse(header[1]);
+              revision = decodeURIComponent(header[2]);
+            } catch (_) {
+              profileName = null;
+            }
+            if (typeof profileName === 'string' && profileName) {
+              profile = YellowDogxyPac.Profiles.byName(profileName, options);
+              if (profile && String(profile.revision) === revision) { return profile; }
             }
           }
           return YellowDogxyPac.Profiles.create({

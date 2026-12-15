@@ -14,7 +14,6 @@ const Url = require('url');
 
 const alarmHandlers = {};
 const pendingAlarms = [];
-let quickSwitchClick = null;
 let tabRequestInfoConnected = null;
 if ((typeof chrome !== 'undefined') && (chrome.alarms?.onAlarm != null)) {
   chrome.alarms.onAlarm.addListener(function(alarm) {
@@ -24,9 +23,6 @@ if ((typeof chrome !== 'undefined') && (chrome.alarms?.onAlarm != null)) {
       return pendingAlarms.push(alarm);
     }
   });
-}
-if ((typeof chrome !== 'undefined') && (chrome.action?.onClicked != null)) {
-  chrome.action.onClicked.addListener(tab => quickSwitchClick?.(tab));
 }
 if ((typeof chrome !== 'undefined') && (chrome.runtime?.onConnect != null)) {
   chrome.runtime.onConnect.addListener(rawPort => tabRequestInfoConnected?.(rawPort));
@@ -49,7 +45,6 @@ class ChromeOptions extends YellowDogxyTarget.Options {
   
     this.prototype._badgeTitle = null;
   
-    this.prototype._quickSwitchHandlerReady = false;
     this.prototype._quickSwitchCanEnable = false;
   
     this.prototype._requestMonitor = null;
@@ -122,55 +117,39 @@ class ChromeOptions extends YellowDogxyTarget.Options {
       chrome.action.setBadgeText?.({text: ''});
     }
   }
+  static watchQuickSwitch(ready, log) {
+    // Register synchronously. The click itself can be what starts the worker.
+    const run = handler => ready.then(handler).catch(error => log.error(error));
+    chrome.action.onClicked?.addListener(tab => run(options => options.quickSwitch(tab)));
+    chrome.contextMenus?.onClicked.addListener(info => {
+      if (info.menuItemId !== 'enableQuickSwitch') { return; }
+      return run(options => options._setOptions({'-enableQuickSwitch': info.checked}).then(() => {
+        if (info.checked && !options._quickSwitchCanEnable) {
+          return chrome.tabs.create({url: chrome.runtime.getURL('options.html#/ui')});
+        }
+      }));
+    });
+  }
+
   setQuickSwitch(quickSwitch, canEnable) {
     this._quickSwitchCanEnable = canEnable;
-    if (!this._quickSwitchHandlerReady) {
-      this._quickSwitchHandlerReady = true;
-      self.YellowDogxyContextMenuQuickSwitchHandler = info => {
-        const changes = {};
-        changes['-enableQuickSwitch'] = info.checked;
-        const setOptions = this._setOptions(changes);
-        if (info.checked && !this._quickSwitchCanEnable) {
-          return setOptions.then(() => chrome.tabs.create({
-            url: chrome.runtime.getURL('options.html#/ui')
-          }));
-        }
-      };
-    }
-
-    if (quickSwitch || (chrome.action.setPopup == null)) {
-      chrome.action.setPopup?.({popup: ''});
-      quickSwitchClick = tab => {
-        this.clearBadge();
-        if (!this._options['-enableQuickSwitch']) {
-          // If we reach here, then the browser does not support popup.
-          // Let's open the popup page in a tab.
-          chrome.tabs.create({url: 'popup/index.html'});
-          return;
-        }
-        const profiles = this._options['-quickSwitchProfiles'];
-        let index = profiles.indexOf(this._currentProfileName);
-        index = (index + 1) % profiles.length;
-        return this.applyProfile(profiles[index]).then(() => {
-          if (this._options['-refreshOnProfileChange']) {
-            const {
-              url
-            } = tab;
-            if (!url) { return; }
-            if (url.substr(0, 6) === 'chrome') { return; }
-            if (url.substr(0, 6) === 'about:') { return; }
-            if (url.substr(0, 4) === 'moz-') { return; }
-            return callChrome(chrome.tabs, 'reload', [tab.id]);
-          }
-        });
-      };
-    } else {
-      quickSwitchClick = null;
-      chrome.action.setPopup({popup: 'popup/index.html'});
-    }
-
+    chrome.action.setPopup?.({popup: quickSwitch ? '' : 'popup/index.html'});
     chrome.contextMenus?.update('enableQuickSwitch', {checked: !!quickSwitch});
     return Promise.resolve();
+  }
+
+  quickSwitch(tab) {
+    this.clearBadge();
+    const profiles = this._options['-quickSwitchProfiles'];
+    if (!this._options['-enableQuickSwitch'] || profiles.length < 2) {
+      return chrome.tabs.create({url: 'popup/index.html'});
+    }
+    const index = (profiles.indexOf(this._currentProfileName) + 1) % profiles.length;
+    return this.applyProfile(profiles[index]).then(() => {
+      if (!this._options['-refreshOnProfileChange'] || !tab.url) { return; }
+      if (/^(chrome|about:|moz-)/.test(tab.url)) { return; }
+      return callChrome(chrome.tabs, 'reload', [tab.id]);
+    });
   }
 
   setInspect(settings) {
@@ -241,10 +220,13 @@ class ChromeOptions extends YellowDogxyTarget.Options {
       chrome.alarms.clear(name);
     } else {
       alarmHandlers[name] = callback;
-      chrome.alarms.create(name, {
-        periodInMinutes
-      });
       replayAlarms();
+      // Recreating an existing alarm on each worker wake postpones its next run.
+      return chrome.alarms.get(name).then(alarm => {
+        if (alarmHandlers[name] === callback && alarm?.periodInMinutes !== periodInMinutes) {
+          return chrome.alarms.create(name, {periodInMinutes});
+        }
+      });
     }
     return Promise.resolve();
   }

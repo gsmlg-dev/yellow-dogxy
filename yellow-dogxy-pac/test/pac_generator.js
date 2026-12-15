@@ -54,6 +54,24 @@ describe('PacGenerator', function() {
     const result = func('http://www.example.com/', 'www.example.com');
     return result.should.equal('PROXY 127.0.0.1:8888');
   });
+  it('should limit 0.0.0.0/0 to IPv4 literals in compressed scripts', function() {
+    const profiles = {
+      '+auto': {
+        name: 'auto',
+        profileType: 'SwitchProfile',
+        defaultProfileName: 'proxy',
+        rules: [{profileName: 'direct', condition: {
+          conditionType: 'IpCondition', ip: '0.0.0.0', prefixLength: 0
+        }}]
+      },
+      '+proxy': {...options['+proxy'], bypassList: []}
+    };
+    const pac = PacGenerator.compress(PacGenerator.script(profiles, 'auto')).print_to_string();
+    const findProxy = eval(`(function () { ${pac}\n return FindProxyForURL; })()`);
+    findProxy('http://node42/', 'node42').should.equal('PROXY 127.0.0.1:8888');
+    findProxy('http://[2001:db8::1]/', '2001:db8::1').should.equal('PROXY 127.0.0.1:8888');
+    findProxy('http://192.0.2.1/', '192.0.2.1').should.equal('DIRECT');
+  });
   return it('should be able to compress pac scripts', function() {
     const ast = PacGenerator.script(options, 'auto');
     const pac = PacGenerator.compress(ast).print_to_string();

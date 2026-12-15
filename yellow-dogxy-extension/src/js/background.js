@@ -238,8 +238,9 @@ const startup = migrateLegacyLocalStorage().then(function() {
     sync.transformValue = YellowDogxyTargetCurrent.Options.transformValueForSync;
   }
 
+  const session = chrome.storage.session ? new YellowDogxyTargetCurrent.Storage('session') : null;
   options = new YellowDogxyTargetCurrent.Options(null, storage, state, Log, sync,
-    proxyImpl);
+    proxyImpl, session);
   options.externalApi = new YellowDogxyTargetCurrent.ExternalApi(options);
   options.externalApi.listen();
 
@@ -292,6 +293,8 @@ const startup = migrateLegacyLocalStorage().then(function() {
   proxyImpl.watchProxyChange(function(details) {
     if (options.externalApi.disabled) { return; }
     if (!details) { return; }
+    // A successful local switch supersedes any delayed external change.
+    if (timeout != null) { clearTimeout(timeout); }
     const notControllableBefore = options.proxyNotControllable();
     let internal = false;
     let noRevert = false;
@@ -321,16 +324,13 @@ const startup = migrateLegacyLocalStorage().then(function() {
     // suprisingly.
     // To workaround this issue, wait for some time before setting the proxy.
     // However this will cause some delay before the settings are processed.
-    if (timeout != null) { clearTimeout(timeout); }
-    let parsed = null;
-    timeout = setTimeout((function() {
+    const parsed = proxyImpl.parseExternalProfile(details, options._options);
+    timeout = setTimeout(function() {
       if (parsed) {
-        return options.setExternalProfile(parsed,
-          {noRevert, internal});
+        Promise.try(() => options.setExternalProfile(parsed, {noRevert, internal}))
+          .catch(error => Log.error(error));
       }
-    }), 500);
-
-    parsed = proxyImpl.parseExternalProfile(details, options._options);
+    }, 500);
   });
 
   let external = false;
@@ -384,6 +384,10 @@ const startup = migrateLegacyLocalStorage().then(function() {
     });
   };
 });
+
+const ready = startup.then(() => options.ready).then(() => options);
+proxyImpl.listenForAuth(ready);
+YellowDogxyTargetCurrent.Options.watchQuickSwitch(ready, Log);
 
 const encodeError = function(obj) {
   if (obj instanceof Error) {
@@ -439,13 +443,9 @@ chrome.runtime.onMessage.addListener(function(request, sender, respond) {
       return;
     }
 
-    const promise = Promise.resolve().then(() => method.apply(target, request.args));
-    if (request.refreshActivePage) {
-      promise.then(refreshActivePageIfEnabled);
-    }
-    if (request.noReply) { return; }
-
-    promise.then(function(result) {
+    return Promise.resolve().then(() => method.apply(target, request.args)).then(function(result) {
+      if (request.refreshActivePage) { refreshActivePageIfEnabled(); }
+      if (request.noReply) { return; }
       if (request.method === 'updateProfile') {
         for (var key of Object.keys(result || {})) {
           var value = result[key];
@@ -453,11 +453,6 @@ chrome.runtime.onMessage.addListener(function(request, sender, respond) {
         }
       }
       return respond({result});
-    });
-
-    promise.catch(function(error) {
-      Log.error(request.method + ' ==>', error);
-      return respond({error: encodeError(error)});
     });
   }).catch(function(error) {
     Log.error(request.method + ' ==>', error);

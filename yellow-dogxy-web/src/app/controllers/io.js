@@ -59,7 +59,11 @@ angular.module('yellowdogxy').controller('IoCtrl', function($scope, $rootScope,
     }
   };
 
-  $scope.disableOptionsSync = () => yellowdogxyTarget.setOptionsSync(false).then(() => $rootScope.applyOptionsConfirm().then(() => $window.location.reload()));
+  $scope.disableOptionsSync = () => $rootScope.applyOptionsConfirm()
+    .then(() => yellowdogxyTarget.setOptionsSync(false))
+    .then(() => $window.location.reload());
 
-  return $scope.resetOptionsSync = () => yellowdogxyTarget.resetOptionsSync().then(() => $rootScope.applyOptionsConfirm().then(() => $window.location.reload()));
+  return $scope.resetOptionsSync = () => $rootScope.applyOptionsConfirm()
+    .then(() => yellowdogxyTarget.resetOptionsSync())
+    .then(() => $window.location.reload());
 });

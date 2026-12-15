@@ -381,10 +381,15 @@ describe('Conditions', function() {
 
       let compiledFunc = ipToCompiledFunc('0.0.0.0', 0);
       compiledFunc(null, 'www.example.com').should.equal(false);
+      compiledFunc(null, 'node42').should.equal(false);
+      compiledFunc(null, '2001:db8::1').should.equal(false);
+      compiledFunc(null, '256.1.2.3').should.equal(false);
       compiledFunc(null, '127.0.0.1').should.equal(true);
 
       compiledFunc = ipToCompiledFunc('0.0.0.0', 1);
       compiledFunc(null, 'www.example.com').should.equal(false);
+      compiledFunc(null, 'node42').should.equal(false);
+      compiledFunc(null, '2001:db8::1').should.equal(false);
       compiledFunc(null, '127.0.0.1').should.equal(true);
 
       compiledFunc = ipToCompiledFunc('::', 0);
@@ -658,6 +663,18 @@ describe('Conditions', function() {
       result.should.equal('Bypass: 127.0.0.1/16');
       const cond = Conditions.fromStr(result);
       return cond.should.eql(condition);
+    });
+    it('should retain scheme restrictions when serializing bypass hosts', function() {
+      for (const pattern of ['http://example.com', 'http://*.example.com:8080']) {
+        const condition = {conditionType: 'BypassCondition', pattern};
+        const encoded = Conditions.str(condition);
+        encoded.should.equal('Bypass: ' + pattern);
+        Conditions.fromStr(encoded).should.eql(condition);
+      }
+      const condition = {conditionType: 'BypassCondition', pattern: 'http://example.com'};
+      testCond(condition, 'https://example.com/', false);
+      condition.pattern = 'https://example.com';
+      testCond(condition, 'https://example.com/', true);
     });
     it('should add brackets for IPv6 hosts in BypassCondition', function() {
       const condition = {

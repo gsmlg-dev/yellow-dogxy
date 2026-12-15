@@ -70,6 +70,21 @@ describe('OptionsSync', function() {
   describe('#requestPush', function() {
     const unlimited = new OptionsSync.TokenBucket();
 
+    it('retries a throttled push without the Node-only removeTokens callback', async function() {
+      const storage = new Storage();
+      const bucket = new OptionsSync.TokenBucket(1, 1, 1000);
+      sinon.stub(bucket, 'removeTokens').throws(new Error('process is not defined'));
+      const sync = new OptionsSync(storage, bucket);
+      sync.requestPush({a: 1});
+      clearTimeout(sync._timeout);
+      sync._doPush();
+      clearTimeout(sync._timeout);
+      sync.pendingChanges().should.eql({a: 1});
+      bucket.content = 1;
+      await sync._doPush();
+      (await storage.get('a')).should.eql({a: 1});
+    });
+
     it('should store pendingChanges', function() {
       const sync = new OptionsSync();
       sync.enabled = false;

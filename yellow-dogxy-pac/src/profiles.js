@@ -4,6 +4,15 @@ const Conditions = require('./conditions');
 const RuleList = require('./rule_list');
 const {AttachedCache, Revision} = require('./utils');
 
+class ProfileCycleError extends Error {
+  constructor(profileName) {
+    super(`Circular reference to profile ${profileName}`);
+    this.name = 'ProfileCycleError';
+    this.profileName = profileName;
+    this.reason = 'circularReference';
+  }
+}
+
 class AST_Raw extends U2.AST_SymbolRef {
   constructor(raw) {
     super({name: raw});
@@ -12,6 +21,7 @@ class AST_Raw extends U2.AST_SymbolRef {
 }
 
 module.exports = (exports = {
+  ProfileCycleError,
   builtinProfiles: {
     '+direct': {
       name: 'direct',
@@ -224,22 +234,31 @@ module.exports = (exports = {
   },
 
   allReferenceSet(profile, options, opt_args) {
-    const o_profile = profile;
-    profile = exports.byName(profile, options);
-    if (profile == null) { profile = exports.profileNotFound?.(o_profile, opt_args.profileNotFound); }
-    if (opt_args == null) { opt_args = {}; }
-    const has_out = (opt_args.out != null);
-    const result = opt_args.out != null ? opt_args.out : (opt_args.out = {});
-    if (profile) {
-      result[exports.nameAsKey(profile.name)] = profile.name;
-      const object = exports.directReferenceSet(profile);
-      for (var key in object) {
-        var name = object[key];
-        exports.allReferenceSet(name, options, opt_args);
+    const result = opt_args?.out || {};
+    const active = new Set();
+    const visit = candidate => {
+      const key = exports.nameAsKey(candidate);
+      // An ancestor is a cycle, but a completed branch may be shared.
+      if (active.has(key)) { throw new ProfileCycleError(result[key]); }
+      if (key in result) { return; }
+      const current = exports.byName(candidate, options) ||
+        exports.profileNotFound(candidate, opt_args?.profileNotFound);
+      if (!current) { return; }
+      result[key] = current.name;
+      active.add(key);
+      for (const name of Object.values(exports.directReferenceSet(current))) {
+        visit(name);
       }
-    }
-    if (!has_out) { delete opt_args.out; }
+      active.delete(key);
+    };
+    visit(profile);
     return result;
+  },
+  assertNoCycles(options) {
+    const out = {};
+    exports.each(options, (key, profile) => {
+      exports.allReferenceSet(profile, options, {out, profileNotFound: 'ignore'});
+    });
   },
   referencedBySet(profile, options, opt_args) {
     const profileKey = exports.nameAsKey(profile);
@@ -247,7 +266,7 @@ module.exports = (exports = {
     const has_out = (opt_args.out != null);
     const result = opt_args.out != null ? opt_args.out : (opt_args.out = {});
     exports.each(options, function(key, prof) {
-      if (exports.directReferenceSet(prof)[profileKey]) {
+      if (!(key in result) && exports.directReferenceSet(prof)[profileKey]) {
         result[key] = prof.name;
         return exports.referencedBySet(prof, options, opt_args);
       }
@@ -570,7 +589,8 @@ function FindProxyForURL(url, host) {
       directReferenceSet(profile) {
         let refs;
         if (profile.ruleList != null) {
-          refs = RuleList[profile.format]?.directReferenceSet?.(profile);
+          const format = profile.format || exports.formatByType[profile.profileType];
+          refs = RuleList[format]?.directReferenceSet?.(profile);
           if (refs) { return refs; }
         }
         refs = {};

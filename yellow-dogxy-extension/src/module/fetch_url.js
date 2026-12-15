@@ -7,13 +7,11 @@ const {
   ContentTypeRejectedError
 } = YellowDogxyTarget;
 
-const requestUrl = dest_url => Promise.resolve().then(() => fetch(dest_url)).then(response => response.text().then(function(body) {
+const requestUrl = dest_url => Promise.resolve().then(() => fetch(dest_url)).then(response => {
   const headers = {};
   response.headers.forEach((value, key) => headers[key.toLowerCase()] = value);
-  return [{
-    statusCode: response.status,
-    headers
-  }, body];})).catch(function(err) {
+  return response.text().then(body => [{statusCode: response.status, headers}, body]);
+}).catch(function(err) {
   if (err instanceof YellowDogxyTarget.NetworkError) { throw err; }
   throw new YellowDogxyTarget.NetworkError(err);
 });
@@ -39,7 +37,7 @@ const fetchUrl = function(dest_url, opt_bypass_cache, opt_type_hints) {
   const getResBody = function(...args) {
     const [response, body] = Array.from(args[0]);
     if (!opt_type_hints) { return body; }
-    const contentType = response.headers['content-type']?.toLowerCase();
+    const contentType = response.headers['content-type']?.split(';', 1)[0].trim().toLowerCase();
     for (var hint of Array.from(opt_type_hints)) {
       var handler = hintHandlers[hint] != null ? hintHandlers[hint] : defaultHintHandler;
       var result = handler(response, body, {contentType, hint});
@@ -82,21 +80,9 @@ var hintHandlers = {
   },
 
   '!text/html'(response, body, {contentType, hint}) {
-    if (contentType === hint) {
-      // Sometimes other content can also be served with the text/html
-      // Content-Type header. So we check if the body actually looks like HTML.
-      let looksLikeHtml = false;
-      if ((body.indexOf('<!DOCTYPE') >= 0) || (body.indexOf('<!doctype') >= 0)) {
-        looksLikeHtml = true;
-      } else if (body.indexOf('</html>') >= 0) {
-        looksLikeHtml = true;
-      } else if (body.indexOf('</body>') >= 0) {
-        looksLikeHtml = true;
-      }
-
-      if (looksLikeHtml) {
-        throw new ContentTypeRejectedError('Response must not be HTML.');
-      }
+    // Some servers label plain rules and PAC scripts as HTML.
+    if ('!' + contentType === hint && /<!doctype\b|<\/?(?:html|head|body)\b/i.test(body)) {
+      throw new ContentTypeRejectedError('Response must not be HTML.');
     }
   },
 
