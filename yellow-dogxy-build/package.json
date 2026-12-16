@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "bun run --cwd ../yellow-dogxy-web build && bun run --cwd ../yellow-dogxy-extension build",
-    "test": "bun run --cwd ../yellow-dogxy-pac test && bun run --cwd ../yellow-dogxy-target test && bun run --cwd ../yellow-dogxy-extension test",
+    "test": "bun run --cwd ../yellow-dogxy-pac test && bun run --cwd ../yellow-dogxy-target test && bun run --cwd ../yellow-dogxy-extension test && bun run --cwd ../yellow-dogxy-web test",
     "release": "BUILD=release bun run build && bun run --cwd ../yellow-dogxy-extension zip"
   }
 }

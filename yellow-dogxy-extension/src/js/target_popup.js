@@ -59,7 +59,7 @@ YellowDogxyTargetPopup = {
         chrome.tabs.update(tabs[0].id, props);
       } else {
         chrome.tabs.create({
-          url: options_url
+          url: options_url + (hash || '')
         });
       }
       if (cb) return cb();

@@ -582,7 +582,7 @@ msgid "options_ruleListMatchProfile"
 msgstr "比對則使用情境模式"
 
 msgid "options_ruleListDefaultProfile"
-msgstr "不比對則使用情境模式"
+msgstr "預設情境模式"
 
 msgid "options_group_ruleListUrl"
 msgstr "規則清單網址"
@@ -809,13 +809,13 @@ msgid "options_profileTypeFixedProfile"
 msgstr "代理伺服器"
 
 msgid "options_profileDescFixedProfile"
-msgstr "經過代理伺服器訪問網站。"
+msgstr "所有請求使用同一個代理，或依通訊協定分別設定。"
 
 msgid "options_profileTypePacProfile"
 msgstr "PAC 情境模式"
 
 msgid "options_profileDescPacProfile"
-msgstr "依據線上或本機的 PAC 指令碼選擇代理。"
+msgstr "透過本機或線上 PAC 指令碼選擇代理。"
 
 msgid "options_profileDescMorePacProfile"
 msgstr "如果您沒有任何 PAC 指令碼，也沒有指令碼的網址，則不必使用此情境模式。不瞭解 PAC 的使用者不建議自行嘗試編寫指令碼。"
@@ -824,19 +824,19 @@ msgid "options_profileTypeSwitchProfile"
 msgstr "自動切換模式"
 
 msgid "options_profileDescSwitchProfile"
-msgstr "依據多種條件，如網域或網址等自動選擇情境模式。您也可以匯入線上釋出的切換規則（如 AutoProxy 清單）以簡化設定。"
+msgstr "依網域、網址等條件自動切換情境模式。"
 
 msgid "options_profileTypeRuleListProfile"
 msgstr "規則清單"
 
 msgid "options_profileDescRuleListProfile"
-msgstr "使用他人釋出的線上規則清單來切換情境模式。"
+msgstr "使用手動編輯或線上訂閱的規則清單分流。"
 
 msgid "options_profileTypeVirtualProfile"
 msgstr "虛擬情境模式"
 
 msgid "options_profileDescVirtualProfile"
-msgstr "虛擬情境模式可以作為某個其他情境模式使用，並可以依據需要變更目標。一般用在自動切換中，這樣就可以一次性變更多個條件對應的代理。"
+msgstr "讓多條規則共用一個目標，方便統一切換。"
 
 msgid "options_createProfile"
 msgstr "建立"
@@ -1070,3 +1070,213 @@ msgstr "YellowDogxy 的誕生離不開 <a href='https://github.com/gsmlg-dev/yel
 
 msgid "about_license"
 msgstr "YellowDogxy 是<a href='https://www.gnu.org/philosophy/free-sw.zh-tw.html'>自由軟體</a>，使用<a href='https://www.gnu.org/licenses/gpl.html'>GNU General Public License</a> 版本 3 及以上授權。"
+
+msgid "ui_about"
+msgstr "關於"
+
+msgid "ui_activated"
+msgstr "已切換至 $PROFILE$。"
+
+msgid "ui_active"
+msgstr "使用中"
+
+msgid "ui_add"
+msgstr "新增"
+
+msgid "ui_addBypass"
+msgstr "新增略過規則"
+
+msgid "ui_advanced"
+msgstr "進階設定"
+
+msgid "ui_authors"
+msgstr "貢獻者"
+
+msgid "ui_backupHelp"
+msgstr "備份包含已儲存的情境模式、設定與代理密碼，請妥善保管。"
+
+msgid "ui_bypass"
+msgstr "略過清單"
+
+msgid "ui_bypassHelp"
+msgstr "存取下列主機和網路時直接連線，不使用代理。"
+
+msgid "ui_bypassPlaceholder"
+msgstr "例如 *.example.com 或 192.168.0.0/16"
+
+msgid "ui_clearRemote"
+msgstr "確定清除雲端副本？這部裝置上的本機設定會保留。"
+
+msgid "ui_color"
+msgstr "變更情境模式顏色"
+
+msgid "ui_conflict"
+msgstr "其他頁面或同步服務更新了這些設定。請先保留變更，再捨棄草稿以載入最新設定。"
+
+msgid "ui_conflictHelp"
+msgstr "下載雲端副本會覆蓋本機設定。清除雲端副本則保留本機設定。"
+
+msgid "ui_current"
+msgstr "目前使用"
+
+msgid "ui_dark"
+msgstr "深色"
+
+msgid "ui_default"
+msgstr "預設"
+
+msgid "ui_discard"
+msgstr "捨棄變更"
+
+msgid "ui_discardConfirm"
+msgstr "捨棄所有情境模式與設定中尚未儲存的變更？"
+
+msgid "ui_down"
+msgstr "下移"
+
+msgid "ui_download"
+msgstr "下載"
+
+msgid "ui_editText"
+msgstr "文字編輯"
+
+msgid "ui_enabled"
+msgstr "啟用"
+
+msgid "ui_fallbackHelp"
+msgstr "沒有規則相符時使用此情境模式。"
+
+msgid "ui_from"
+msgstr "起始值"
+
+msgid "ui_hostOnly"
+msgstr "請只填主機名稱，移除通訊協定、連接埠及路徑。"
+
+msgid "ui_invalidDays"
+msgstr "請至少選擇一天。"
+
+msgid "ui_invalidHost"
+msgstr "請輸入主機名稱或 IP 位址，不含通訊協定及路徑。"
+
+msgid "ui_invalidIp"
+msgstr "請輸入有效的 IP 位址或 CIDR 網段。"
+
+msgid "ui_invalidPort"
+msgstr "請輸入 1 到 65535 之間的連接埠號碼。"
+
+msgid "ui_invalidRange"
+msgstr "請檢查範圍的上下限。"
+
+msgid "ui_invalidRegex"
+msgstr "正規表示式無效。"
+
+msgid "ui_invalidUrl"
+msgstr "請輸入有效的網址。"
+
+msgid "ui_io"
+msgstr "匯入與匯出"
+
+msgid "ui_language"
+msgstr "語言"
+
+msgid "ui_light"
+msgstr "淺色"
+
+msgid "ui_list"
+msgstr "清單檢視"
+
+msgid "ui_listHelp"
+msgstr "以上規則都不相符時，繼續檢查訂閱或貼上的規則清單。"
+
+msgid "ui_menu"
+msgstr "開啟導覽"
+
+msgid "ui_missingPattern"
+msgstr "請輸入比對條件。"
+
+msgid "ui_new"
+msgstr "新增情境模式"
+
+msgid "ui_next"
+msgstr "下一頁"
+
+msgid "ui_noRules"
+msgstr "新增條件前，所有請求都使用預設情境模式。"
+
+msgid "ui_overridesActive"
+msgstr "分通訊協定代理仍生效，可展開進階設定編輯。"
+
+msgid "ui_overwriteLocal"
+msgstr "用雲端副本覆蓋本機設定並啟用同步？"
+
+msgid "ui_prev"
+msgstr "上一頁"
+
+msgid "ui_proxyServer"
+msgstr "代理伺服器"
+
+msgid "ui_quickHelp"
+msgstr "按一下擴充功能圖示，依序切換以下情境模式。拖曳可調整順序。"
+
+msgid "ui_reorder"
+msgstr "拖曳或使用上下方向鍵排序"
+
+msgid "ui_restoreConfirm"
+msgstr "用備份取代所有本機設定與尚未儲存的變更？請只還原可信任的備份。"
+
+msgid "ui_ruleList"
+msgstr "規則清單"
+
+msgid "ui_source"
+msgstr "原始碼"
+
+msgid "ui_support"
+msgstr "說明與診斷"
+
+msgid "ui_sync"
+msgstr "同步"
+
+msgid "ui_syncHelp"
+msgstr "在登入同一瀏覽器帳號的裝置間同步情境模式和設定。"
+
+msgid "ui_syncWarning"
+msgstr "情境模式及其中儲存的代理憑證會上傳至瀏覽器同步服務。繼續嗎？"
+
+msgid "ui_system"
+msgstr "跟隨系統"
+
+msgid "ui_table"
+msgstr "表格"
+
+msgid "ui_theme"
+msgstr "外觀"
+
+msgid "ui_to"
+msgstr "結束值"
+
+msgid "ui_unsaved"
+msgstr "有未儲存的變更"
+
+msgid "ui_up"
+msgstr "上移"
+
+msgid "ui_updateAll"
+msgstr "全部更新"
+
+msgid "ui_useProfile"
+msgstr "使用此情境模式"
+
+msgid "ui_authUnsupported"
+msgstr "Chrome 不支援 $PROTOCOL$ 代理驗證。"
+
+msgid "ui_authRequired"
+msgstr "請輸入使用者名稱或關閉驗證。"
+
+msgid "ui_sourceUrl"
+msgstr "訂閱網址"
+
+msgid "ui_privacy"
+msgstr "隱私權政策"
+
+msgid "ui_licenses"
+msgstr "第三方授權"

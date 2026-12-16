@@ -911,13 +911,13 @@ msgid "options_profileTypeFixedProfile"
 msgstr "Proxy Profile"
 
 msgid "options_profileDescFixedProfile"
-msgstr "Tunneling traffic through proxy servers."
+msgstr "Use the same proxy for every request or set one per protocol."
 
 msgid "options_profileTypePacProfile"
 msgstr "PAC Profile"
 
 msgid "options_profileDescPacProfile"
-msgstr "Choosing proxies using an online/local PAC script."
+msgstr "Choose a proxy with a local or remote PAC script."
 
 msgid "options_profileDescMorePacProfile"
 msgstr ""
@@ -928,26 +928,19 @@ msgid "options_profileTypeSwitchProfile"
 msgstr "Switch Profile"
 
 msgid "options_profileDescSwitchProfile"
-msgstr ""
-"Applying different profiles automatically on various conditions such as "
-"domains or patterns.\n"
-" You can also import rules published online for easier switching. (Replaces "
-"AutoSwitch mode + Rule List.)"
+msgstr "Choose a profile by domain, URL or other conditions."
 
 msgid "options_profileTypeRuleListProfile"
 msgstr "Rule List Profile"
 
 msgid "options_profileDescRuleListProfile"
-msgstr "Reusing an online collection of conditions published by others."
+msgstr "Route requests using a rule list or subscription."
 
 msgid "options_profileTypeVirtualProfile"
 msgstr "Virtual Profile"
 
 msgid "options_profileDescVirtualProfile"
-msgstr ""
-"A virtual profile can act as any of the other profiles on demand. It works "
-"well with SwitchProfile, allowing you to change the result of multiple "
-"conditions by one click."
+msgstr "Give several rules a shared target you can change in one place."
 
 msgid "options_createProfile"
 msgstr "Create"
@@ -1193,3 +1186,213 @@ msgstr "YellowDogxy is made possible by the <a href='https://github.com/gsmlg-de
 
 msgid "about_license"
 msgstr "YellowDogxy is <a href='https://www.gnu.org/philosophy/free-sw.en.html'>free software</a> licensed under <a href='https://www.gnu.org/licenses/gpl.html'>GNU General Public License</a> Version 3 or later."
+
+msgid "ui_about"
+msgstr "About"
+
+msgid "ui_activated"
+msgstr "Switched to $PROFILE$."
+
+msgid "ui_active"
+msgstr "Active"
+
+msgid "ui_add"
+msgstr "Add"
+
+msgid "ui_addBypass"
+msgstr "Add a bypass rule"
+
+msgid "ui_advanced"
+msgstr "Advanced"
+
+msgid "ui_authors"
+msgstr "Authors"
+
+msgid "ui_backupHelp"
+msgstr "The backup includes all saved profiles, settings and proxy passwords. Keep it somewhere safe."
+
+msgid "ui_bypass"
+msgstr "Bypass list"
+
+msgid "ui_bypassHelp"
+msgstr "Connect directly to these hosts and networks without using the proxy."
+
+msgid "ui_bypassPlaceholder"
+msgstr "*.example.com or 192.168.0.0/16"
+
+msgid "ui_clearRemote"
+msgstr "Delete the synced copy? Your local settings will stay on this device."
+
+msgid "ui_color"
+msgstr "Change profile color"
+
+msgid "ui_conflict"
+msgstr "Settings changed elsewhere. Copy your edits, then discard the draft to reload the latest settings."
+
+msgid "ui_conflictHelp"
+msgstr "Download to replace the settings on this device, or clear the remote copy to keep local settings."
+
+msgid "ui_current"
+msgstr "Active profile"
+
+msgid "ui_dark"
+msgstr "Dark"
+
+msgid "ui_default"
+msgstr "Default"
+
+msgid "ui_discard"
+msgstr "Discard"
+
+msgid "ui_discardConfirm"
+msgstr "Discard all unsaved changes across your profiles and settings?"
+
+msgid "ui_down"
+msgstr "Move down"
+
+msgid "ui_download"
+msgstr "Download"
+
+msgid "ui_editText"
+msgstr "Edit as text"
+
+msgid "ui_enabled"
+msgstr "Enabled"
+
+msgid "ui_fallbackHelp"
+msgstr "Used when no rule matches."
+
+msgid "ui_from"
+msgstr "From"
+
+msgid "ui_hostOnly"
+msgstr "Enter a host without a protocol, port or path."
+
+msgid "ui_invalidDays"
+msgstr "Select at least one day."
+
+msgid "ui_invalidHost"
+msgstr "Enter a host name or IP address without a protocol or path."
+
+msgid "ui_invalidIp"
+msgstr "Enter a valid IP address or CIDR range."
+
+msgid "ui_invalidPort"
+msgstr "Enter a port from 1 to 65535."
+
+msgid "ui_invalidRange"
+msgstr "Check the lower and upper bounds."
+
+msgid "ui_invalidRegex"
+msgstr "Invalid regular expression."
+
+msgid "ui_invalidUrl"
+msgstr "Enter a valid URL."
+
+msgid "ui_io"
+msgstr "Import & export"
+
+msgid "ui_language"
+msgstr "Language"
+
+msgid "ui_light"
+msgstr "Light"
+
+msgid "ui_list"
+msgstr "List view"
+
+msgid "ui_listHelp"
+msgstr "Use a subscription or paste a rule list to check after the rules above."
+
+msgid "ui_menu"
+msgstr "Open navigation"
+
+msgid "ui_missingPattern"
+msgstr "Enter a pattern."
+
+msgid "ui_new"
+msgstr "New profile"
+
+msgid "ui_next"
+msgstr "Next page"
+
+msgid "ui_noRules"
+msgstr "All requests use the default profile until you add a condition."
+
+msgid "ui_overridesActive"
+msgstr "Per-protocol overrides are still active. Open Advanced to edit them."
+
+msgid "ui_overwriteLocal"
+msgstr "Replace local settings with the synced copy and turn on sync?"
+
+msgid "ui_prev"
+msgstr "Previous page"
+
+msgid "ui_proxyServer"
+msgstr "Proxy server"
+
+msgid "ui_quickHelp"
+msgstr "Click the extension icon to cycle through these profiles in order. Drag to reorder."
+
+msgid "ui_reorder"
+msgstr "Drag or use the up and down arrow keys to reorder"
+
+msgid "ui_restoreConfirm"
+msgstr "Replace all local settings and unsaved changes with this backup? Only restore files you trust."
+
+msgid "ui_ruleList"
+msgstr "Rule list"
+
+msgid "ui_source"
+msgstr "Source"
+
+msgid "ui_support"
+msgstr "Help & diagnostics"
+
+msgid "ui_sync"
+msgstr "Sync"
+
+msgid "ui_syncHelp"
+msgstr "Sync profiles and settings across devices signed in to your browser account."
+
+msgid "ui_syncWarning"
+msgstr "Your profiles, including saved proxy credentials, will be sent to browser sync. Continue?"
+
+msgid "ui_system"
+msgstr "System default"
+
+msgid "ui_table"
+msgstr "Table"
+
+msgid "ui_theme"
+msgstr "Appearance"
+
+msgid "ui_to"
+msgstr "To"
+
+msgid "ui_unsaved"
+msgstr "Unsaved changes"
+
+msgid "ui_up"
+msgstr "Move up"
+
+msgid "ui_updateAll"
+msgstr "Update all"
+
+msgid "ui_useProfile"
+msgstr "Use profile"
+
+msgid "ui_authUnsupported"
+msgstr "Chrome does not support $PROTOCOL$ proxy authentication."
+
+msgid "ui_authRequired"
+msgstr "Enter a username or turn off authentication."
+
+msgid "ui_sourceUrl"
+msgstr "Subscription"
+
+msgid "ui_privacy"
+msgstr "Privacy policy"
+
+msgid "ui_licenses"
+msgstr "Third-party licenses"

@@ -596,7 +596,7 @@ msgid "options_ruleListMatchProfile"
 msgstr "匹配则使用情景模式"
 
 msgid "options_ruleListDefaultProfile"
-msgstr "不匹配则使用情景模式"
+msgstr "默认情景模式"
 
 msgid "options_group_ruleListUrl"
 msgstr "规则列表网址"
@@ -823,13 +823,13 @@ msgid "options_profileTypeFixedProfile"
 msgstr "代理服务器"
 
 msgid "options_profileDescFixedProfile"
-msgstr "经过代理服务器访问网站。"
+msgstr "为所有请求使用同一代理，或按协议分别设置。"
 
 msgid "options_profileTypePacProfile"
 msgstr "PAC情景模式"
 
 msgid "options_profileDescPacProfile"
-msgstr "根据在线或本地的PAC脚本选择代理。"
+msgstr "通过本地或在线 PAC 脚本选择代理。"
 
 msgid "options_profileDescMorePacProfile"
 msgstr "如果您没有任何PAC脚本，也没有脚本的网址，则不必使用此情景模式。不了解PAC的用户不建议自行尝试编写脚本。"
@@ -838,21 +838,19 @@ msgid "options_profileTypeSwitchProfile"
 msgstr "自动切换模式"
 
 msgid "options_profileDescSwitchProfile"
-msgstr ""
-"根据多种条件，如域名或网址等自动选择情景模式。\n"
-"您也可以导入在线发布的切换规则（如 AutoProxy 列表）以简化设置。"
+msgstr "按域名、网址等条件自动切换情景模式。"
 
 msgid "options_profileTypeRuleListProfile"
 msgstr "规则列表"
 
 msgid "options_profileDescRuleListProfile"
-msgstr "使用他人发布的在线规则列表来切换情景模式。"
+msgstr "使用手动编辑或在线订阅的规则列表分流。"
 
 msgid "options_profileTypeVirtualProfile"
 msgstr "虚情景模式"
 
 msgid "options_profileDescVirtualProfile"
-msgstr "虚情景模式可以作为某个其他情景模式使用，并可以根据需要更改对象。一般用在自动切换中，这样就可以一次性更改多个条件对应的代理。"
+msgstr "让多条规则共用一个目标，方便统一切换。"
 
 msgid "options_createProfile"
 msgstr "创建"
@@ -1086,3 +1084,213 @@ msgstr "YellowDogxy 的诞生离不开 <a href='https://github.com/gsmlg-dev/yel
 
 msgid "about_license"
 msgstr "YellowDogxy 是<a href='https://www.gnu.org/philosophy/free-sw.zh-cn.html'>自由软件</a>，使用<a href='https://www.gnu.org/licenses/gpl.html'>GNU General Public License</a> 版本 3 及以上授权。"
+
+msgid "ui_about"
+msgstr "关于"
+
+msgid "ui_activated"
+msgstr "已切换到 $PROFILE$。"
+
+msgid "ui_active"
+msgstr "使用中"
+
+msgid "ui_add"
+msgstr "添加"
+
+msgid "ui_addBypass"
+msgstr "添加绕过规则"
+
+msgid "ui_advanced"
+msgstr "高级设置"
+
+msgid "ui_authors"
+msgstr "贡献者"
+
+msgid "ui_backupHelp"
+msgstr "备份包含已保存的情景模式、设置和代理密码，请妥善保管。"
+
+msgid "ui_bypass"
+msgstr "绕过列表"
+
+msgid "ui_bypassHelp"
+msgstr "访问以下主机和网络时直接连接，不使用代理。"
+
+msgid "ui_bypassPlaceholder"
+msgstr "例如 *.example.com 或 192.168.0.0/16"
+
+msgid "ui_clearRemote"
+msgstr "确定清除云端副本？此设备上的本地设置会保留。"
+
+msgid "ui_color"
+msgstr "更改情景模式颜色"
+
+msgid "ui_conflict"
+msgstr "其他页面或同步服务更新了这些设置。请先保留你的修改，再放弃草稿以加载最新设置。"
+
+msgid "ui_conflictHelp"
+msgstr "下载云端副本将覆盖本地设置。清除云端副本则保留本地设置。"
+
+msgid "ui_current"
+msgstr "当前使用"
+
+msgid "ui_dark"
+msgstr "深色"
+
+msgid "ui_default"
+msgstr "默认"
+
+msgid "ui_discard"
+msgstr "放弃更改"
+
+msgid "ui_discardConfirm"
+msgstr "放弃所有情景模式和设置中未保存的更改？"
+
+msgid "ui_down"
+msgstr "下移"
+
+msgid "ui_download"
+msgstr "下载"
+
+msgid "ui_editText"
+msgstr "文本编辑"
+
+msgid "ui_enabled"
+msgstr "启用"
+
+msgid "ui_fallbackHelp"
+msgstr "未匹配任何规则时使用此情景模式。"
+
+msgid "ui_from"
+msgstr "起始值"
+
+msgid "ui_hostOnly"
+msgstr "请只填主机名，去掉协议、端口和路径。"
+
+msgid "ui_invalidDays"
+msgstr "请至少选择一天。"
+
+msgid "ui_invalidHost"
+msgstr "请输入主机名或 IP 地址，不含协议和路径。"
+
+msgid "ui_invalidIp"
+msgstr "请输入有效的 IP 地址或 CIDR 网段。"
+
+msgid "ui_invalidPort"
+msgstr "请输入 1 到 65535 之间的端口号。"
+
+msgid "ui_invalidRange"
+msgstr "请检查范围的上下限。"
+
+msgid "ui_invalidRegex"
+msgstr "正则表达式无效。"
+
+msgid "ui_invalidUrl"
+msgstr "请输入有效的网址。"
+
+msgid "ui_io"
+msgstr "导入与导出"
+
+msgid "ui_language"
+msgstr "语言"
+
+msgid "ui_light"
+msgstr "浅色"
+
+msgid "ui_list"
+msgstr "列表视图"
+
+msgid "ui_listHelp"
+msgstr "以上规则都未命中时，继续检查订阅或粘贴的规则列表。"
+
+msgid "ui_menu"
+msgstr "打开导航"
+
+msgid "ui_missingPattern"
+msgstr "请输入匹配条件。"
+
+msgid "ui_new"
+msgstr "新建情景模式"
+
+msgid "ui_next"
+msgstr "下一页"
+
+msgid "ui_noRules"
+msgstr "添加条件前，所有请求都使用默认情景模式。"
+
+msgid "ui_overridesActive"
+msgstr "分协议代理仍在生效，可展开高级设置进行编辑。"
+
+msgid "ui_overwriteLocal"
+msgstr "用云端副本覆盖本地设置并启用同步？"
+
+msgid "ui_prev"
+msgstr "上一页"
+
+msgid "ui_proxyServer"
+msgstr "代理服务器"
+
+msgid "ui_quickHelp"
+msgstr "点击扩展图标，按顺序切换以下情景模式。拖动可调整顺序。"
+
+msgid "ui_reorder"
+msgstr "拖动或使用上下方向键排序"
+
+msgid "ui_restoreConfirm"
+msgstr "用备份替换所有本地设置和未保存的更改？请只恢复可信的备份。"
+
+msgid "ui_ruleList"
+msgstr "规则列表"
+
+msgid "ui_source"
+msgstr "源码"
+
+msgid "ui_support"
+msgstr "帮助与诊断"
+
+msgid "ui_sync"
+msgstr "同步"
+
+msgid "ui_syncHelp"
+msgstr "在登录同一浏览器账号的设备间同步情景模式和设置。"
+
+msgid "ui_syncWarning"
+msgstr "情景模式及其中保存的代理凭据将上传到浏览器同步服务。继续吗？"
+
+msgid "ui_system"
+msgstr "跟随系统"
+
+msgid "ui_table"
+msgstr "表格"
+
+msgid "ui_theme"
+msgstr "外观"
+
+msgid "ui_to"
+msgstr "结束值"
+
+msgid "ui_unsaved"
+msgstr "有未保存的更改"
+
+msgid "ui_up"
+msgstr "上移"
+
+msgid "ui_updateAll"
+msgstr "全部更新"
+
+msgid "ui_useProfile"
+msgstr "使用此情景模式"
+
+msgid "ui_authUnsupported"
+msgstr "Chrome 不支持 $PROTOCOL$ 代理认证。"
+
+msgid "ui_authRequired"
+msgstr "请输入用户名或关闭认证。"
+
+msgid "ui_sourceUrl"
+msgstr "订阅地址"
+
+msgid "ui_privacy"
+msgstr "隐私政策"
+
+msgid "ui_licenses"
+msgstr "第三方许可"

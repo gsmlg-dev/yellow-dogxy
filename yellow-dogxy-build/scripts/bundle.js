@@ -27,12 +27,17 @@ function workspacePlugin() {
   };
 }
 
-export async function bundle({entry, outfile, format}) {
+export async function bundle({entry, outfile, format, splitting = false}) {
   const result = await Bun.build({
     entrypoints: [entry],
     target: 'browser',
     format,
-    splitting: false,
+    splitting,
+    ...(splitting && {
+      outdir: path.dirname(outfile),
+      naming: {entry: path.basename(outfile), chunk: 'chunks/[hash].[ext]'},
+      minify: process.env.BUILD === 'release'
+    }),
     sourcemap: 'none',
     packages: 'bundle',
     plugins: [workspacePlugin()]
@@ -41,6 +46,7 @@ export async function bundle({entry, outfile, format}) {
     for (const log of result.logs) console.error(log.message || String(log));
     throw new Error('Failed to bundle ' + entry);
   }
+  if (splitting) return;
   if (result.outputs.length !== 1) {
     throw new Error('Expected one output for ' + entry + ', got ' + result.outputs.length);
   }

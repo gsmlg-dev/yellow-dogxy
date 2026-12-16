@@ -76,6 +76,8 @@ const root = path.join(__dirname, '..');
 const localesRoot = path.join(root, '../yellow-dogxy-locales');
 const buildLocales = path.join(root, 'build/_locales');
 
+fs.writeFileSync(path.join(root, 'build/locales.json'), JSON.stringify(Object.values(localeMap).filter(Boolean)));
+
 for (const dir of fs.readdirSync(localesRoot)) {
   if (!Object.prototype.hasOwnProperty.call(localeMap, dir)) {
     throw new Error('No Chrome locale mapping for yellow-dogxy-locales/' + dir);

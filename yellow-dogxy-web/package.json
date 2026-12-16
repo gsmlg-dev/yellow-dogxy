@@ -4,36 +4,34 @@
   "private": true,
   "type": "commonjs",
   "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "@types/chrome": "0.3.10",
+    "chai": "4.5.0",
+    "mocha": "10.8.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
     "yellow-dogxy-build": "workspace:*"
   },
   "dependencies": {
-    "yellow-dogxy-pac": "workspace:*",
+    "@duskmoon-dev/core": "2.6.3",
+    "@duskmoon-dev/el-button": "2.6.3",
+    "@duskmoon-dev/el-code-engine": "2.6.3",
     "angular": "1.7.9",
-    "angular-animate": "1.7.9",
-    "angular-i18n": "1.7.9",
-    "angular-ladda": "0.2.2",
-    "angular-loader": "1.7.9",
-    "angular-sanitize": "1.7.9",
-    "angular-spectrum-colorpicker": "1.4.5",
     "angular-ui-bootstrap": "0.12.1",
-    "angular-ui-router": "0.2.18",
-    "angular-ui-sortable": "0.13.4",
     "angular-ui-validate": "1.2.3",
     "bootstrap": "3.3.7",
-    "file-saver": "1.3.3",
     "jquery": "2.2.4",
-    "jquery-ui-touch-punch": "0.2.3",
-    "jsondiffpatch": "0.1.43",
-    "ladda": "0.9.8",
-    "ngprogress": "1.1.3",
+    "lit-html": "3.3.3",
+    "lucide": "1.93.0",
     "scriptjs": "2.5.8",
-    "spectrum-colorpicker": "1.8.1",
-    "spin.js": "2.0.2"
+    "yellow-dogxy-pac": "workspace:*"
   },
   "exports": {
     "./log-error": "./src/js/log_error.js"
   },
   "scripts": {
-    "build": "bun scripts/build.mjs"
+    "build": "NODE_ENV=production bun scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "bun run typecheck && bun run --bun mocha test"
   }
 }
