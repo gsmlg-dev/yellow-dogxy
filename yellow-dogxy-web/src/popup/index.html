@@ -1,57 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>YellowDogxy Popup</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <link rel="stylesheet" href="css/index.css">
-</head>
-<body>
-  <ul class="yd-nav">
-    <li class="yd-nav-item" id="js-profile-tpl">
-      <a href="#" id="js-direct" role="button">
-        <span class="glyphicon glyphicon-transfer" style="color: #aaa;"></span>
-        <span class="yd-profile-name"></span>
-      </a>
-    </li>
-    <li class="yd-nav-item">
-      <a href="#" id="js-system" role="button">
-        <span class="glyphicon glyphicon-off" style="color: #000;"></span>
-        <span class="yd-profile-name"></span>
-      </a>
-    </li>
-    <li class="yd-nav-item yd-reqinfo yd-hidden">
-      <a href="../popup.html#!requestInfo" id="js-reqinfo" role="button">
-        <span class="glyphicon glyphicon-warning-sign"></span>
-        <span class="yd-reqinfo-text"></span>
-      </a>
-    </li>
-    <li class="yd-divider"></li>
-    <li class="yd-divider" id="js-profiles-end"></li>
-    <li class="yd-nav-item yd-nav-addrule">
-      <a href="../popup.html#!addRule" id="js-addrule" role="button">
-        <span class="glyphicon glyphicon-plus"></span>
-        <span id="js-addrule-label"></span>
-      </a>
-    </li>
-    <li class="yd-nav-item yd-nav-temprule yd-has-dropdown">
-      <a href="#" id="js-temprule" role="button">
-        <span class="glyphicon glyphicon-filter"></span>
-        <span>
-          <span class="yd-page-domain"></span>
-          <span class="yd-caret"></span>
-        </span>
-      </a>
-    </li>
-    <li class="yd-divider"></li>
-    <li class="yd-nav-item">
-      <a href="../options.html" target="_blank" id="js-option" role="button">
-        <span class="glyphicon glyphicon-wrench"></span>
-        <span id="js-option-label"></span>
-      </a>
-    </li>
-  </ul>
-  <script src="../../lib/script.js/script.min.js"></script>
-  <script src="js/loader.js"></script>
-</body>
+<!doctype html>
+<html lang="en" data-theme="sunshine">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YellowDogxy</title>
+    <link rel="icon" href="../img/icons/icon-32.png">
+    <link rel="stylesheet" href="../css/popup.css">
+    <script src="../js/log_error.js"></script>
+    <script type="module" src="../js/popup.js"></script>
+  </head>
+  <body>
+    <main id="popup" aria-busy="true"></main>
+  </body>
 </html>

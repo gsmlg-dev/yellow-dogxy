@@ -16,14 +16,7 @@
     "@duskmoon-dev/core": "2.6.3",
     "@duskmoon-dev/el-button": "2.6.3",
     "@duskmoon-dev/el-code-engine": "2.6.3",
-    "angular": "1.7.9",
-    "angular-ui-bootstrap": "0.12.1",
-    "angular-ui-validate": "1.2.3",
-    "bootstrap": "3.3.7",
-    "jquery": "2.2.4",
-    "lit-html": "3.3.3",
     "lucide": "1.93.0",
-    "scriptjs": "2.5.8",
     "yellow-dogxy-pac": "workspace:*"
   },
   "exports": {

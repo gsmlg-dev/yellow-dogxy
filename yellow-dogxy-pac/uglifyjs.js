@@ -3894,7 +3894,6 @@
             negate_iife: !false_by_default,
             screw_ie8: false,
             drop_console: false,
-            angular: false,
             warnings: true,
             global_defs: {}
         }, true);
@@ -4004,9 +4003,6 @@
             var CHANGED;
             do {
                 CHANGED = false;
-                if (compressor.option("angular")) {
-                    statements = process_for_angular(statements);
-                }
                 statements = eliminate_spurious_blocks(statements);
                 if (compressor.option("dead_code")) {
                     statements = eliminate_dead_code(statements, compressor);
@@ -4025,48 +4021,6 @@
                 negate_iifes(statements, compressor);
             }
             return statements;
-            function process_for_angular(statements) {
-                function make_injector(func, name) {
-                    return make_node(AST_SimpleStatement, func, {
-                        body: make_node(AST_Assign, func, {
-                            operator: "=",
-                            left: make_node(AST_Dot, name, {
-                                expression: make_node(AST_SymbolRef, name, name),
-                                property: "$inject"
-                            }),
-                            right: make_node(AST_Array, func, {
-                                elements: func.argnames.map(function(sym) {
-                                    return make_node(AST_String, sym, {
-                                        value: sym.name
-                                    });
-                                })
-                            })
-                        })
-                    });
-                }
-                return statements.reduce(function(a, stat) {
-                    a.push(stat);
-                    var token = stat.start;
-                    var comments = token.comments_before;
-                    if (comments && comments.length > 0) {
-                        var last = comments.pop();
-                        if (/@ngInject/.test(last.value)) {
-                            if (stat instanceof AST_Defun) {
-                                a.push(make_injector(stat, stat.name));
-                            } else if (stat instanceof AST_Definitions) {
-                                stat.definitions.forEach(function(def) {
-                                    if (def.value && def.value instanceof AST_Lambda) {
-                                        a.push(make_injector(def.value, def.name));
-                                    }
-                                });
-                            } else {
-                                compressor.warn("Unknown statement marked with @ngInject [{file}:{line},{col}]", token);
-                            }
-                        }
-                    }
-                    return a;
-                }, []);
-            }
             function eliminate_spurious_blocks(statements) {
                 var seen_dirs = [];
                 return statements.reduce(function(a, stat) {

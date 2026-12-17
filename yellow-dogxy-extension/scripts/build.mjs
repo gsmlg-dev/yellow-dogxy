@@ -25,11 +25,9 @@ mustExist(webBuild);
 fs.cpSync(webBuild, build, {recursive: true});
 
 for (const name of [
-  'target_popup.js',
   'background.js',
   'background_preload.js',
-  'debug.js',
-  'target_web.js'
+  'debug.js'
 ]) {
   copyFile(path.join(root, 'src/js', name), path.join(build, 'js', name));
 }

@@ -14,22 +14,27 @@ function copyFile(src, dest) {
 fs.rmSync(build, {recursive: true, force: true});
 fs.mkdirSync(build, {recursive: true});
 
-copyFile(path.join(root, 'src/options.html'), path.join(build, 'options.html'));
-copyFile(path.join(root, 'src/popup.html'), path.join(build, 'popup.html'));
-// The popup still uses the Angular profile selector.
-for (const name of ['partials/profile_select.html', 'css/popup.css', 'js/log_error.js', 'js/popup.js', 'js/decoration.js']) {
+for (const name of ['options.html', 'popup/index.html', 'js/log_error.js']) {
   copyFile(path.join(root, 'src', name), path.join(build, name));
 }
-fs.cpSync(path.join(root, 'src/popup'), path.join(build, 'popup'), {recursive: true});
 fs.cpSync(path.join(root, 'img'), path.join(build, 'img'), {recursive: true});
-await Bun.$`bun run --bun tailwindcss -i src/options/styles/main.css -o build/css/options.css --minify`.cwd(root);
 
-await bundle({
-  entry: path.join(root, 'src/options/main.ts'),
-  outfile: path.join(build, 'js/options.js'),
-  format: 'esm',
-  splitting: true
+for (const page of ['options', 'popup']) {
+  const css = page === 'options' ? 'src/options/styles/main.css' : 'src/popup/style.css';
+  const output = path.join(build, 'css', page + '.css');
+  await Bun.$`bun run --bun tailwindcss -i ${css} -o ${output} --minify`.cwd(root);
+  await bundle({
+    entry: path.join(root, 'src', page, 'main.ts'),
+    outfile: path.join(build, 'js', page + '.js'),
+    format: 'esm',
+    splitting: true
+  });
+}
+
+const notices = ['@duskmoon-dev/core', 'lucide', 'tailwindcss'].map(name => {
+  const license = [root, path.dirname(root)].map(dir => path.join(dir, 'node_modules', name, 'LICENSE')).find(fs.existsSync);
+  if (!license) throw new Error('Missing license for ' + name);
+  return name + '\n\n' + fs.readFileSync(license, 'utf8');
 });
-
-await import('./copy-vendor.js');
+fs.writeFileSync(path.join(build, 'licenses.txt'), notices.join('\n\n'));
 console.log('wrote ' + build);

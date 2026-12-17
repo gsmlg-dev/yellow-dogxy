@@ -1396,3 +1396,15 @@ msgstr "Privacy policy"
 
 msgid "ui_licenses"
 msgstr "Third-party licenses"
+
+msgid "ui_externalNameHidden"
+msgstr "Choose a visible profile name without a leading underscore."
+
+msgid "ui_temporary"
+msgstr "Temporary rule"
+
+msgid "ui_learnMore"
+msgstr "Learn more"
+
+msgid "ui_noFailures"
+msgstr "No failed requests for this tab."

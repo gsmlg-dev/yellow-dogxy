@@ -1,18 +1,17 @@
-import {html, nothing} from 'lit-html';
 import {ArrowDownToLine, Cloud, CloudDownload, CloudUpload, DatabaseBackup, Download, ExternalLink, FileUp,
   Globe, Keyboard, LifeBuoy, MousePointerClick, Plus, RefreshCw, Settings2, Trash2, X, Zap} from 'lucide';
-import {afterSave, notify, redraw, run, store, updateSubscription} from '../app';
-import {confirmAction, dragOver, drop, icon, iconButton, panel, profileSelect, reorder, select, toggle} from '../components';
+import {afterSave, notify, redraw, run, store, update, updateSubscription} from '../app';
+import {button, confirmAction, dragOver, drop, el, fragment, icon, iconButton, panel, primary, profileSelect, reorder, select, toggle} from '../components';
 import {move, selectable} from '../model';
 import {call, download, prefix} from '../services/background';
 import {displayName, t} from '../services/i18n';
 import {parseBackup, validUrl} from '../store';
 
 function setting(key: `-${string}`, label: string) {
-  return html`<div class="setting-row">${toggle(t(label), !!store.draft[key], value => {
+  return el('div', 'setting-row', toggle(t(label), !!store.draft[key], value => {
     store.draft[key] = key === '-showConditionTypes' ? Number(value) : value;
-    redraw();
-  })}</div>`;
+    update();
+  }));
 }
 
 export function generalPage() {
@@ -20,34 +19,29 @@ export function generalPage() {
   const intervals = [15, 60, 180, 360, 720, 1440, -1];
   const customInterval = !intervals.includes(options['-downloadInterval']) ? options['-downloadInterval'] : undefined;
   if (customInterval != null) intervals.push(customInterval);
-  return html`
-    ${panel(Settings2, t('options_tab_ui'), html`
-      <div class="setting-row"><span>${t('options_startupProfile')}</span>
-        ${profileSelect(t('options_startupProfile'), options['-startupProfileName'], selectable(options), name => {
+  const startup = t('options_startupProfile');
+  const interval = t('options_downloadInterval');
+  return fragment(
+    panel(Settings2, t('options_tab_ui'), fragment(
+      el('div', 'setting-row', el('span', {}, startup),
+        profileSelect(startup, options['-startupProfileName'], selectable(options), name => {
           options['-startupProfileName'] = name;
-          redraw();
-        }, t('options_startupProfile_none'))}
-      </div>
-      ${setting('-refreshOnProfileChange', 'options_refreshOnProfileChange')}
-      ${setting('-confirmDeletion', 'options_confirmDeletion')}
-      ${setting('-showInspectMenu', 'options_showInspectMenu')}
-      ${setting('-addConditionsToBottom', 'options_addConditionsToBottom')}
-      ${setting('-showConditionTypes', 'options_showConditionTypesAdvanced')}
-    `)}
-    ${panel(Globe, t('options_group_networkRequests'), html`
-      ${setting('-monitorWebRequests', 'options_monitorWebRequests')}
-      ${setting('-showExternalProfile', 'options_showExternalProfile')}
-      ${store.state.proxyNotControllable ? html`<p class="hint">${t('options_conflicts_lowerPriority')}</p>` : nothing}
-    `)}
-    ${panel(RefreshCw, t('options_downloadOptions'), html`
-      <div class="setting-row"><span>${t('options_downloadInterval')}</span>
-        ${select(t('options_downloadInterval'), String(options['-downloadInterval'] ?? 1440),
+          update();
+        }, t('options_startupProfile_none'))),
+      setting('-refreshOnProfileChange', 'options_refreshOnProfileChange'),
+      setting('-confirmDeletion', 'options_confirmDeletion'),
+      setting('-showInspectMenu', 'options_showInspectMenu'),
+      setting('-addConditionsToBottom', 'options_addConditionsToBottom'),
+      setting('-showConditionTypes', 'options_showConditionTypesAdvanced'))),
+    panel(Globe, t('options_group_networkRequests'), fragment(
+      setting('-monitorWebRequests', 'options_monitorWebRequests'),
+      setting('-showExternalProfile', 'options_showExternalProfile'))),
+    panel(RefreshCw, t('options_downloadOptions'),
+      el('div', 'setting-row', el('span', {}, interval),
+        select(interval, String(options['-downloadInterval'] ?? 1440),
           intervals.map(n => [String(n), n === customInterval ? n + ' min' : t('options_downloadInterval_' + (n < 0 ? 'never' : n))]),
-          value => { options['-downloadInterval'] = Number(value); redraw(); })}
-      </div>
-    `, html`<button class="btn btn-outline" @click=${() => updateSubscription()}>
-      ${icon(RefreshCw, 16)} ${t('ui_updateAll')}</button>`)}
-  `;
+          value => { options['-downloadInterval'] = Number(value); update(); })),
+      button(RefreshCw, t('ui_updateAll'), () => updateSubscription())));
 }
 
 export function quickPage() {
@@ -55,34 +49,31 @@ export function quickPage() {
   const names = options['-quickSwitchProfiles'] || [];
   const available = selectable(options).filter(p => !names.includes(p.name));
   const moveTo = (from: number, to: number) => { move(names, from, to); redraw(); };
-  return html`
-    ${panel(Zap, t('options_quickSwitch'), html`
-      <p class="description">${t('ui_quickHelp')}</p>
-      ${names.length < 2 ? html`<p class="hint">${t('options_cycledProfilesTooFew')}</p>` : nothing}
-      <div class="cycle-list">
-        ${names.map((name, index) => html`<div class="cycle-row" @dragover=${dragOver}
-          @drop=${(event: DragEvent) => drop(event, index, moveTo)}>
-          ${reorder(index, names.length, moveTo)} <span class="muted">${index + 1}.</span>
-          <strong>${displayName(name)}</strong>
-          ${iconButton(X, t('options_deleteRule') + ' ' + displayName(name), () => { names.splice(index, 1); redraw(); })}
-        </div>`)}
-      </div>
-      ${available.length ? html`<h3>${t('options_notCycledProfiles')}</h3>
-        <div class="flex flex-wrap gap-2">${available.map(profile => html`
-          <button class="btn btn-outline available-profile" title=${displayName(profile.name)}
-            @click=${() => { options['-quickSwitchProfiles'] = [...names, profile.name]; redraw(); }}>
-            ${icon(Plus, 16)} <span>${displayName(profile.name)}</span></button>`)}
-        </div>` : nothing}
-    `, toggle(t('ui_enabled'), !!options['-enableQuickSwitch'], value => {
-      options['-enableQuickSwitch'] = value;
+  const rows = names.map((name, index) => el('div', {className: 'cycle-row', ondragover: dragOver,
+    ondrop: event => drop(event, index, moveTo)},
+    reorder(index, names.length, moveTo), el('span', 'muted', (index + 1) + '.'),
+    el('strong', {}, displayName(name)),
+    iconButton(X, t('options_deleteRule') + ' ' + displayName(name), () => { names.splice(index, 1); redraw(); })));
+  const choices = available.map(profile => el('button', {className: 'btn btn-outline available-profile',
+    title: displayName(profile.name), onclick: () => {
+      options['-quickSwitchProfiles'] = [...names, profile.name];
       redraw();
-    }))}
-    ${panel(Keyboard, t('options_group_keyboardShortcut'), html`
-      <p class="description">${t('options_menuShortcutHelp')}</p>
-      <button class="btn btn-outline" @click=${() => chrome.tabs.create({url: 'chrome://extensions/shortcuts'})}>
-        ${icon(ExternalLink, 16)} ${t('options_menuShortcutConfigure')}</button>
-    `)}
-  `;
+    }}, icon(Plus, 16), el('span', {}, displayName(profile.name))));
+  return fragment(
+    panel(Zap, t('options_quickSwitch'), fragment(
+      el('p', 'description', t('ui_quickHelp')),
+      names.length < 2 && el('p', 'hint', t('options_cycledProfilesTooFew')),
+      el('div', 'cycle-list', ...rows),
+      choices.length > 0 && el('h3', {}, t('options_notCycledProfiles')),
+      choices.length > 0 && el('div', 'flex flex-wrap gap-2', ...choices)),
+      toggle(t('ui_enabled'), !!options['-enableQuickSwitch'], value => {
+        options['-enableQuickSwitch'] = value;
+        update();
+      })),
+    panel(Keyboard, t('options_group_keyboardShortcut'), fragment(
+      el('p', 'description', t('options_menuShortcutHelp')),
+      button(ExternalLink, t('options_menuShortcutConfigure'),
+        () => chrome.tabs.create({url: 'chrome://extensions/shortcuts'})))));
 }
 
 export function syncPage() {
@@ -98,21 +89,15 @@ export function syncPage() {
       call('setOptionsSync', !enabled, conflict ? {force: true} : undefined));
     if (done) notify(t('options_saveSuccess'));
   });
-  return panel(Cloud, t('options_group_syncing'), html`
-    ${status === 'unsupported' ? html`<p class="description">${t('options_syncUnsupportedHelp')}</p>` : html`
-      <p class=${conflict ? 'hint' : 'description'}>
-        ${t(enabled ? 'options_syncSyncAlert' : conflict ? 'options_syncConflictAlert' : 'ui_syncHelp')}
-      </p>
-      ${conflict ? html`<p class="description">${t('ui_conflictHelp')}</p>` : nothing}
-      <div class="flex flex-wrap gap-3">
-        <el-dm-button @click=${() => sync(false)}>
-          ${icon(enabled ? X : conflict ? CloudDownload : CloudUpload)} ${label}
-        </el-dm-button>
-        ${conflict ? html`<button class="btn btn-outline danger" @click=${() => sync(true)}>
-          ${icon(Trash2)} ${t('options_syncReset')}</button>` : nothing}
-      </div>
-    `}
-  `);
+  return panel(Cloud, t('options_group_syncing'), status === 'unsupported'
+    ? el('p', 'description', t('options_syncUnsupportedHelp'))
+    : fragment(
+      el('p', conflict ? 'hint' : 'description',
+        t(enabled ? 'options_syncSyncAlert' : conflict ? 'options_syncConflictAlert' : 'ui_syncHelp')),
+      conflict && el('p', 'description', t('ui_conflictHelp')),
+      el('div', 'flex flex-wrap gap-3',
+        primary(enabled ? X : conflict ? CloudDownload : CloudUpload, label, () => sync(false)),
+        conflict && button(Trash2, t('options_syncReset'), () => sync(true), 'btn btn-outline danger', 18))));
 }
 
 function backup() {
@@ -149,36 +134,26 @@ function onlineRestore(event: Event) {
 }
 
 export function ioPage() {
-  return html`
-    ${panel(DatabaseBackup, t('options_makeBackup'), html`
-      <p class="description">${t('ui_backupHelp')}</p>
-      <el-dm-button @click=${backup}>${icon(Download)} ${t('options_makeBackup')}</el-dm-button>
-    `)}
-    ${panel(ArrowDownToLine, t('options_restoreOnlineSubmit'), html`
-      <input hidden type="file" id="restore-local-file" accept=".bak,.json,text/plain,application/json"
-        @change=${(event: Event) => {
-          const field = event.target as HTMLInputElement;
-          const file = field.files?.[0];
-          field.value = '';
-          if (file) run(() => restore(() => file.text()));
-        }}>
-      <button class="btn btn-outline" @click=${() => document.getElementById('restore-local-file')?.click()}>
-        ${icon(FileUp)} ${t('options_restoreLocal')}</button>
-      <form @submit=${onlineRestore}>
-        <label>${t('options_restoreOnline')}
-          <div class="inline-form">
-            <input class="input" type="url" name="url" required placeholder="https://…"
-              .value=${store.state['web.restoreOnlineUrl'] || ''}>
-            <button type="submit" class="btn btn-outline">${t('options_restoreOnlineSubmit')}</button>
-          </div>
-        </label>
-      </form>
-    `)}
-    ${panel(MousePointerClick, t('options_group_importExportProfile'), html`
-      <p class="description">${t('options_exportProfileHelp')}</p>
-      ${setting('-exportLegacyRuleList', 'options_exportLegacyRuleList')}
-    `)}
-  `;
+  const file = el('input', {hidden: true, type: 'file', id: 'restore-local-file',
+    accept: '.bak,.json,text/plain,application/json'});
+  file.onchange = () => {
+    const selected = file.files?.[0];
+    file.value = '';
+    if (selected) run(() => restore(() => selected.text()));
+  };
+  const online = el('form', {onsubmit: onlineRestore}, el('label', {}, t('options_restoreOnline'),
+    el('div', 'inline-form',
+      el('input', {className: 'input', type: 'url', name: 'url', required: true, placeholder: 'https://…',
+        value: store.state['web.restoreOnlineUrl'] || ''}),
+      el('button', {type: 'submit', className: 'btn btn-outline'}, t('options_restoreOnlineSubmit')))));
+  return fragment(
+    panel(DatabaseBackup, t('options_makeBackup'), fragment(
+      el('p', 'description', t('ui_backupHelp')), primary(Download, t('options_makeBackup'), backup))),
+    panel(ArrowDownToLine, t('options_restoreOnlineSubmit'), fragment(file,
+      button(FileUp, t('options_restoreLocal'), () => file.click()), online)),
+    panel(MousePointerClick, t('options_group_importExportProfile'), fragment(
+      el('p', 'description', t('options_exportProfileHelp')),
+      setting('-exportLegacyRuleList', 'options_exportLegacyRuleList'))));
 }
 
 export function aboutPage() {
@@ -192,29 +167,22 @@ export function aboutPage() {
     const data = await chrome.storage.local.get('yellowdogxy.log');
     await download(String(data['yellowdogxy.log'] || ''), `YellowDogxyLog_${Date.now()}.txt`);
   });
-  return html`
-    <section class="panel about">
-      <img src="img/icons/icon-128.png" width="82" height="82" alt="">
-      <div><h2>YellowDogxy</h2><p class="muted">${t('about_version', chrome.runtime.getManifest().version)}</p></div>
-      <p>${t('about_app_description')}</p>
-      <p>${t('about_disclaimer_networkService')}</p>
-      <p>${t('about_disclaimer_privacy')}</p>
-      <div class="flex flex-wrap gap-4">
-        <a class="text-button" href="https://github.com/gsmlg-dev/yellow-dogxy" rel="noreferrer" target="_blank">GitHub ${icon(ExternalLink, 15)}</a>
-        <a class="text-button" href="https://github.com/gsmlg-dev/yellow-dogxy/wiki/FAQ" target="_blank" rel="noreferrer">FAQ</a>
-        <a class="text-button" href="https://github.com/gsmlg-dev/yellow-dogxy/wiki/Privacy" target="_blank" rel="noreferrer">${t('ui_privacy')}</a>
-        <a class="text-button" href="COPYING" target="_blank">GPLv3</a>
-        <a class="text-button" href="AUTHORS" target="_blank">${t('ui_authors')}</a>
-        <a class="text-button" href="licenses.txt" target="_blank">${t('ui_licenses')}</a>
-      </div>
-    </section>
-    ${panel(LifeBuoy, t('ui_support'), html`
-      <div class="flex flex-wrap gap-3">
-        <a class="btn btn-outline" href="https://github.com/gsmlg-dev/yellow-dogxy/issues/new" target="_blank" rel="noreferrer">
-          ${icon(ExternalLink, 16)} ${t('popup_reportIssues')}</a>
-        <button class="btn btn-outline" @click=${logs}>${icon(Download, 16)} ${t('popup_errorLog')}</button>
-        <button class="btn btn-ghost danger" @click=${reset}>${icon(Trash2, 16)} ${t('options_reset')}</button>
-      </div>
-    `)}
-  `;
+  const repo = 'https://github.com/gsmlg-dev/yellow-dogxy';
+  const link = (href: string, label: string) =>
+    el('a', {className: 'text-button', href, target: '_blank', rel: 'noreferrer'}, label);
+  const github = link(repo, 'GitHub');
+  github.append(icon(ExternalLink, 15));
+  return fragment(
+    el('section', 'panel about',
+      el('img', {src: 'img/icons/icon-128.png', width: 82, height: 82, alt: ''}),
+      el('div', {}, el('h2', {}, 'YellowDogxy'), el('p', 'muted', t('about_version', chrome.runtime.getManifest().version))),
+      el('p', {}, t('about_app_description')), el('p', {}, t('about_disclaimer_networkService')),
+      el('p', {}, t('about_disclaimer_privacy')),
+      el('div', 'flex flex-wrap gap-4', github, link(repo + '/wiki/FAQ', 'FAQ'),
+        link(repo + '/wiki/Privacy', t('ui_privacy')), link('COPYING', 'GPLv3'), link('AUTHORS', t('ui_authors')),
+        link('licenses.txt', t('ui_licenses')))),
+    panel(LifeBuoy, t('ui_support'), el('div', 'flex flex-wrap gap-3',
+      el('a', {className: 'btn btn-outline', href: repo + '/issues/new', target: '_blank', rel: 'noreferrer'},
+        icon(ExternalLink, 16), t('popup_reportIssues')),
+      button(Download, t('popup_errorLog'), logs), button(Trash2, t('options_reset'), reset, 'btn btn-ghost danger'))));
 }

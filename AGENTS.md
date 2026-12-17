@@ -6,7 +6,7 @@ YellowDogxy is a Manifest V3 browser extension that selects proxies using profil
 
 - `yellow-dogxy-pac/src/` handles conditions, rule lists, profiles, and PAC generation.
 - `yellow-dogxy-target/src/` manages options, storage, and synchronization.
-- `yellow-dogxy-web/` contains AngularJS options code in `src/app/`, popup files in `src/popup/`, and images in `img/`.
+- `yellow-dogxy-web/` uses TypeScript, native DOM APIs, and Duskmoon Web. Settings live in `src/options/`, the toolbar popup in `src/popup/`, shared controls and services in `src/shared/`, and images in `img/`.
 - `yellow-dogxy-extension/` contains browser integrations in `src/module/`, the service worker in `src/js/`, and the source manifest in `overlay/manifest.json`.
 - `yellow-dogxy-locales/` holds translation catalogs in `<locale>/LC_MESSAGES/yellow-dogxy-web.po`.
 - `yellow-dogxy-build/` coordinates workspace scripts and bundling. Both web and extension builds replace their `build/` directories. Edit the source files directly.
@@ -16,7 +16,7 @@ YellowDogxy is a Manifest V3 browser extension that selects proxies using profil
 Run these commands from the repository root.
 
 - `bun install` installs workspace dependencies.
-- `bun run test` runs the PAC and target suites.
+- `bun run test` runs the PAC, target, extension, and web suites, including TypeScript checks.
 - `bun run build` builds the web UI, then assembles the unpacked extension.
 - `bun run release` rebuilds in release mode and uses the system `zip` command to create `yellow-dogxy-extension/release.zip`.
 

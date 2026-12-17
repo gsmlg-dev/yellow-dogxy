@@ -1,11 +1,10 @@
-import {html, render} from 'lit-html';
 import {Check, TriangleAlert, X} from 'lucide';
-import {confirmAction, icon, iconButton} from './components';
+import {confirmAction, el, icon, iconButton} from './components';
 import {bypassList, byName, profileKey, profilePath, profiles, Profiles} from './model';
 import type {Profile, SwitchProfile} from './model';
 import {applySource, Problem, rulesPerPage, switchText} from './rules';
 import {call, getState, prefix} from './services/background';
-import {message, t} from './services/i18n';
+import {locale, message, t} from './services/i18n';
 import {Store} from './store';
 
 export const store = new Store();
@@ -14,7 +13,7 @@ const notice = document.querySelector<HTMLElement>('#notice')!;
 let timeout: number;
 export let busy = false;
 export let route = '';
-export let redraw: () => void;
+export let redraw: (part?: 'status' | 'draft') => void;
 export let view = newView();
 
 function newView() {
@@ -42,18 +41,18 @@ export function notify(text: string, error = false) {
   notice.className = error ? 'error' : '';
   notice.hidden = false;
   const hide = () => { notice.hidden = true; };
-  render(html`${icon(error ? TriangleAlert : Check)} <span>${text}</span>
-    ${iconButton(X, t('dialog_close'), hide)}`, notice);
+  notice.replaceChildren(icon(error ? TriangleAlert : Check), el('span', {}, text), iconButton(X, t('dialog_close'), hide));
   if (!error) timeout = window.setTimeout(hide, 3000);
 }
 
 export function update(profile?: Profile) {
   if (profile) Profiles.dropCache(profile);
-  redraw();
+  redraw('draft');
 }
 
 export function run(action: () => Promise<unknown>) {
   if (busy) return;
+  const before = {view, draft: store.draft, locale, page: view.page, advanced: view.advanced, bypass: view.bypassInput};
   busy = true;
   app.inert = true;
   app.ariaBusy = 'true';
@@ -79,7 +78,10 @@ export function run(action: () => Promise<unknown>) {
     busy = false;
     app.inert = false;
     app.ariaBusy = 'false';
-    redraw();
+    // Cancelled dialogs and validation errors should leave native undo stacks intact.
+    const rebuild = view !== before.view || store.draft !== before.draft || locale !== before.locale ||
+      view.page !== before.page || view.advanced !== before.advanced || view.bypassInput !== before.bypass;
+    redraw(rebuild ? undefined : 'draft');
   });
 }
 
@@ -142,6 +144,7 @@ export function toggleSource() {
     }
   } catch (error) {
     notify(message(error), true);
+    return redraw('draft');
   }
   redraw();
 }
@@ -222,7 +225,7 @@ export function updateSubscription(name?: string) {
   });
 }
 
-export async function start(draw: () => void) {
+export async function start(draw: typeof redraw) {
   redraw = draw;
   await store.load();
   if (store.state.firstRun) await chrome.storage.local.set({[prefix + 'firstRun']: ''});
@@ -237,11 +240,12 @@ export async function start(draw: () => void) {
       flush();
       navigate(location.hash);
       notice.hidden = true;
+      redraw();
     } catch (error) {
       notify(message(error), true);
+      redraw('draft');
     } finally {
       history.replaceState(null, '', '#' + route);
-      redraw();
     }
   });
   window.addEventListener('beforeunload', event => {
@@ -265,7 +269,7 @@ export async function start(draw: () => void) {
     if (stateKeys.some(name => prefix + name in changes)) {
       try {
         store.state = await getState();
-        redraw();
+        redraw('status');
       } catch (error) { notify(message(error), true); }
     }
   });

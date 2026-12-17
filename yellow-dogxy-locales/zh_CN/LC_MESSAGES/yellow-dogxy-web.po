@@ -1294,3 +1294,15 @@ msgstr "隐私政策"
 
 msgid "ui_licenses"
 msgstr "第三方许可"
+
+msgid "ui_externalNameHidden"
+msgstr "导入的情景模式名称不能以下划线开头。"
+
+msgid "ui_temporary"
+msgstr "临时规则"
+
+msgid "ui_learnMore"
+msgstr "了解详情"
+
+msgid "ui_noFailures"
+msgstr "当前标签页没有失败的请求。"

@@ -1,4 +1,7 @@
 import type {Options} from '../model';
+import {call} from '../../shared/background';
+
+export {call, prefix} from '../../shared/background';
 
 export interface Runtime {
   currentProfileName?: string;
@@ -8,17 +11,6 @@ export interface Runtime {
   firstRun?: string;
   'web.restoreOnlineUrl'?: string;
 }
-export const prefix = 'yellowdogxy.local.';
-
-export async function call<T = void>(method: string, ...args: unknown[]): Promise<T> {
-  const response = await chrome.runtime.sendMessage({method, args});
-  if (!response || response.error) {
-    const error = response?.error;
-    throw new Error(error?.message || error?.reason || String(error || method));
-  }
-  return response.result;
-}
-
 export const isOption = (key: string) => key === 'schemaVersion' || key.startsWith('+') || key.startsWith('-');
 
 export async function getAll(): Promise<Options> {

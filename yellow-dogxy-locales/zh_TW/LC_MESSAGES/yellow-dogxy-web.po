@@ -1280,3 +1280,15 @@ msgstr "隱私權政策"
 
 msgid "ui_licenses"
 msgstr "第三方授權"
+
+msgid "ui_externalNameHidden"
+msgstr "匯入的情境模式名稱不能以底線開頭。"
+
+msgid "ui_temporary"
+msgstr "臨時規則"
+
+msgid "ui_learnMore"
+msgstr "瞭解詳情"
+
+msgid "ui_noFailures"
+msgstr "目前分頁沒有失敗的請求。"

@@ -1,11 +1,5 @@
-@import "tailwindcss" source(none);
+@import "../../shared/theme.css";
 @source "../**/*.ts";
-@import "@duskmoon-dev/core/base.css";
-@import "@duskmoon-dev/core/themes/sunshine";
-@import "@duskmoon-dev/core/themes/moonlight";
-@import "@duskmoon-dev/core/components/button.css";
-@import "@duskmoon-dev/core/components/input.css";
-@import "@duskmoon-dev/core/components/select.css";
 @import "@duskmoon-dev/core/components/switch.css";
 @import "./controls.css";
 @import "./profiles.css";
@@ -14,46 +8,6 @@
   --sidebar: 256px;
   --max: 940px;
   --gutter: clamp(24px, 5vw, 84px);
-  --radius-field: 9px;
-  --radius-box: 16px;
-  --line: #e4e5e9;
-  --edge: #d8dae0;
-  --muted: #666d79;
-  --subtle: #656c7a;
-  --ink: #20232b;
-  --paper: #fff;
-  --canvas: #f7f8fa;
-  --soft: #f3f4f6;
-  --selected: #fff3ce;
-  --accent: #ffcd46;
-  --accent-ink: #30250c;
-  --success: #15855c;
-  --danger: #bd383f;
-  --focus: #c1840a;
-  --shadow: 0 1px 3px #18213605;
-  --color-primary: var(--accent);
-  --color-primary-content: var(--accent-ink);
-  --color-surface: var(--paper);
-  --color-on-surface: var(--ink);
-  --color-on-surface-variant: var(--muted);
-  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
-  letter-spacing: -.008em;
-  scroll-behavior: auto;
-}
-:root[data-theme="moonlight"] {
-  --ink: #eeeff4;
-  --muted: #b8bbc6;
-  --subtle: #a5a9b7;
-  --paper: #21232b;
-  --canvas: #17191f;
-  --soft: #2c2f39;
-  --line: #363944;
-  --edge: #484c59;
-  --selected: #473c24;
-  --accent: #ffd164;
-  --success: #76dbae;
-  --danger: #ffa1a9;
-  --focus: #ffd164;
 }
 body {
   min-height: 100vh;

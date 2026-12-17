@@ -1,5 +1,6 @@
 import {attachedName, byName, Conditions, profileKey, Profiles, RuleList} from './model';
 import type {Condition, Options, Profile, Rule, SwitchProfile} from './model';
+import {patternError} from '../shared/condition';
 
 export const rulesPerPage = 50;
 
@@ -40,11 +41,8 @@ export function conditionError(condition: Condition) {
     case 'HostLevelsCondition': return range(condition.minValue, condition.maxValue, 0, 99) ? '' : 'ui_invalidRange';
     case 'TimeCondition': return range(condition.startHour, condition.endHour, 0, 23) ? '' : 'ui_invalidRange';
     case 'WeekdayCondition': return Conditions.getWeekdayList(condition).some(Boolean) ? '' : 'ui_invalidDays';
-    case 'UrlRegexCondition':
-    case 'HostRegexCondition':
-      try { new RegExp(pattern); } catch { return 'ui_invalidRegex'; }
+    default: return patternError(type, pattern);
   }
-  return pattern.trim() ? '' : 'ui_missingPattern';
 }
 
 export function checkRules(rules: Rule[]) {

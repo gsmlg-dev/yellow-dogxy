@@ -1,39 +1,27 @@
-import {html, nothing, render} from 'lit-html';
-import type {TemplateResult} from 'lit-html';
-import {live} from 'lit-html/directives/live.js';
-import {keyed} from 'lit-html/directives/keyed.js';
-import {ref} from 'lit-html/directives/ref.js';
-import {createElement, X, ArrowDown, ArrowUp, GripVertical} from 'lucide';
+import {X, ArrowDown, ArrowUp, GripVertical} from 'lucide';
 import type {IconNode} from 'lucide';
 import '@duskmoon-dev/el-button/register';
-import {guard} from 'lit-html/directives/guard.js';
-import {until} from 'lit-html/directives/until.js';
+import {el, fragment, icon, iconButton, select} from '../shared/controls';
 import {displayName, t} from './services/i18n';
 import type {Profile} from './model';
 
-export function icon(node: IconNode, size = 18) {
-  return guard([node, size], () =>
-    createElement(node, {width: size, height: size, 'stroke-width': 1.8, 'aria-hidden': 'true'}));
+export {el, fragment, icon, iconButton, select} from '../shared/controls';
+
+export function button(node: IconNode, label: string, action: () => void, className = 'btn btn-outline', size = 16) {
+  return el('button', {type: 'button', className, onclick: action}, icon(node, size), label);
 }
 
-export function iconButton(node: IconNode, label: string, action: () => void, disabled = false) {
-  return html`<button type="button" class="icon-button" ?disabled=${disabled} title=${label} aria-label=${label}
-    @click=${action}>${icon(node)}</button>`;
+export function primary(node: IconNode, label: string, action: () => void) {
+  const button = document.createElement('el-dm-button');
+  button.onclick = action;
+  button.append(icon(node, 16), label);
+  return button;
 }
 
 export function toggle(label: string, value: boolean, change: (value: boolean) => void) {
-  return html`<label class="switch-label"><span>${label}</span>
-    <input class="switch switch-sm" type="checkbox" role="switch" .checked=${live(value)}
-      @change=${(event: Event) => change((event.target as HTMLInputElement).checked)}>
-  </label>`;
-}
-
-export function select(label: string, value: string, items: [string, string][], change: (value: string) => void,
-    disabled = false) {
-  return html`<select aria-label=${label} class="select" ?disabled=${disabled}
-    @change=${(event: Event) => change(input(event))}>
-    ${items.map(([key, text]) => html`<option value=${key} .selected=${live(key === value)}>${text}</option>`)}
-  </select>`;
+  const field = el('input', {className: 'switch switch-sm', type: 'checkbox', role: 'switch', checked: value});
+  field.onchange = () => change(field.checked);
+  return el('label', 'switch-label', el('span', {}, label), field);
 }
 
 export function profileSelect(label: string, value: string, choices: Profile[], change: (name: string) => void,
@@ -44,50 +32,44 @@ export function profileSelect(label: string, value: string, choices: Profile[], 
   return select(label, value, items, change);
 }
 
-export function input(event: Event) {
-  return (event.currentTarget as HTMLInputElement).value;
+export function panel(node: IconNode, title: string, body: Node, action?: Node) {
+  return el('section', 'panel', el('div', 'panel-heading', el('h2', {}, icon(node, 19), title), action), body);
 }
 
-export function panel(node: IconNode, title: string, body: TemplateResult, action?: TemplateResult) {
-  return html`<section class="panel">
-    <div class="panel-heading"><h2>${icon(node, 19)} ${title}</h2>${action}</div>${body}
-  </section>`;
-}
+export function editor(label: string, text: string, change: (value: string) => void,
+    readonly = false, language = 'text') {
+  const field = document.createElement('el-dm-code-engine');
+  field.setAttribute('language', language);
+  field.setAttribute('theme', document.documentElement.dataset.theme!);
+  field.toggleAttribute('readonly', readonly);
+  field.toggleAttribute('wrap', true);
+  field.toggleAttribute('show-bottombar', true);
+  // The element reads this once on upgrade and owns its undo history thereafter.
+  field.setAttribute('value', text);
+  field.oninput = event => {
+    const value = (event as CustomEvent).detail?.value;
+    if (!field.hasAttribute('readonly') && value != null) change(value);
+  };
 
-// The code engine mounts its input asynchronously inside a shadow root.
-// A label on the host alone is not exposed on the editable textbox.
-function editorLabel(label: string) {
-  return ref(host => {
-    const root = host?.shadowRoot;
-    if (!root) return;
+  // The editable textbox mounts asynchronously inside the shadow root.
+  import('@duskmoon-dev/el-code-engine/register').then(() => {
+    const root = field.shadowRoot;
+    if (!field.isConnected || !root) return;
     const assign = () => {
-      const field = root.querySelector('[role="textbox"]');
-      if (field && field.ariaLabel !== label) field.ariaLabel = label;
-      return field;
+      const input = root.querySelector('[role="textbox"]');
+      if (input) input.ariaLabel = label;
+      return input;
     };
     if (assign()) return;
     const observer = new MutationObserver(() => { if (assign()) observer.disconnect(); });
     observer.observe(root, {childList: true, subtree: true});
   });
-}
-
-export function editor(key: string, label: string, text: string, change: (value: string) => void,
-    readonly = false, language = 'text') {
-  const field = keyed(key, html`<el-dm-code-engine ${editorLabel(label)}
-    language=${language} theme=${document.documentElement.dataset.theme}
-    ?readonly=${readonly} .value=${live(text)} wrap show-bottombar
-    @input=${(event: CustomEvent) => {
-      if (!readonly && event.detail?.value != null && event.detail.value !== text) change(event.detail.value);
-    }}></el-dm-code-engine>`);
-  // Defer only the first mount. Resolving another import per keystroke can
-  // replay stale text after rapid input followed by backspace or undo.
-  return until(customElements.get('el-dm-code-engine') ? field :
-    import('@duskmoon-dev/el-code-engine/register').then(() => field));
+  return field;
 }
 
 interface DialogOptions {
   title: string;
-  body: TemplateResult | string;
+  body: Node | string;
   submit: string;
   danger?: boolean;
   validate?: (data: FormData) => string;
@@ -98,56 +80,51 @@ export function dialog({title, body, submit, danger, validate}: DialogOptions) {
   return new Promise<FormData | undefined>(resolve => {
     let result: FormData | undefined;
     const close = () => modal.close();
-    function onSubmit(event: Event) {
+    const error = el('p', {className: 'form-error', role: 'alert'});
+    const form = el('form', {},
+      el('div', 'panel-heading', el('h2', {id: 'dialog-title'}, title), iconButton(X, t('dialog_close'), close)),
+      el('div', 'dialog-body', body), error,
+      el('footer', {},
+        el('button', {type: 'button', className: 'btn btn-ghost', onclick: close}, t('dialog_cancel')),
+        el('button', {type: 'submit', className: danger ? 'btn btn-error' : 'btn btn-primary'}, submit)));
+    form.onsubmit = event => {
       event.preventDefault();
-      const data = new FormData(event.currentTarget as HTMLFormElement);
-      const error = validate?.(data);
-      if (error) {
-        modal.querySelector('.form-error')!.textContent = error;
-        return;
-      }
+      const data = new FormData(form);
+      error.textContent = validate?.(data) || '';
+      if (error.textContent) return;
       result = data;
       close();
-    }
-    render(html`<form @submit=${onSubmit}>
-      <div class="panel-heading"><h2 id="dialog-title">${title}</h2>${iconButton(X, t('dialog_close'), close)}</div>
-      <div class="dialog-body">${body}</div>
-      <p class="form-error" role="alert"></p>
-      <footer>
-        <button type="button" class="btn btn-ghost" @click=${close}>${t('dialog_cancel')}</button>
-        <button type="submit" class=${danger ? 'btn btn-error' : 'btn btn-primary'}>${submit}</button>
-      </footer>
-    </form>`, modal);
+    };
+    modal.replaceChildren(form);
     modal.onclose = () => {
-      render(nothing, modal);
+      modal.replaceChildren();
+      modal.onclose = null;
       resolve(result);
     };
     modal.showModal();
   });
 }
 
-export async function confirmAction(title: string, body: TemplateResult | string, submit = t('dialog_ok'), danger = false) {
+export async function confirmAction(title: string, body: Node | string, submit = t('dialog_ok'), danger = false) {
   return !!await dialog({title, body, submit, danger});
 }
 
 export function reorder(index: number, length: number, move: (from: number, to: number) => void) {
-  return html`<button type="button" class="grip" data-index=${index} draggable="true"
-    title=${t('ui_reorder')} aria-label=${t('ui_reorder')}
-    @keydown=${(event: KeyboardEvent) => {
-      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-        event.preventDefault();
-        const to = index + (event.key === 'ArrowUp' ? -1 : 1);
-        if (to < 0 || to >= length) return;
-        move(index, to);
-        document.querySelector<HTMLButtonElement>(`.grip[data-index="${to}"]`)?.focus();
-      }
-    }}
-    @dragstart=${(event: DragEvent) => event.dataTransfer?.setData('application/x-yellowdogxy-index', String(index))}>
-    ${icon(GripVertical, 16)}
-  </button><div class="move-buttons">
-    ${iconButton(ArrowUp, t('ui_up'), () => move(index, index - 1), !index)}
-    ${iconButton(ArrowDown, t('ui_down'), () => move(index, index + 1), index === length - 1)}
-  </div>`;
+  const grip = el('button', {type: 'button', className: 'grip', draggable: true, title: t('ui_reorder'),
+    ariaLabel: t('ui_reorder')}, icon(GripVertical, 16));
+  grip.dataset.index = String(index);
+  grip.onkeydown = event => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    const to = index + (event.key === 'ArrowUp' ? -1 : 1);
+    if (to < 0 || to >= length) return;
+    move(index, to);
+    document.querySelector<HTMLButtonElement>(`.grip[data-index="${to}"]`)?.focus();
+  };
+  grip.ondragstart = event => event.dataTransfer?.setData('application/x-yellowdogxy-index', String(index));
+  return fragment(grip, el('div', 'move-buttons',
+    iconButton(ArrowUp, t('ui_up'), () => move(index, index - 1), !index),
+    iconButton(ArrowDown, t('ui_down'), () => move(index, index + 1), index === length - 1)));
 }
 
 export function dragOver(event: DragEvent) {

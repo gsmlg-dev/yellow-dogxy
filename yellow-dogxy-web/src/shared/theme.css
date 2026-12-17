@@ -1,0 +1,121 @@
+@import "tailwindcss" source(none);
+@import "@duskmoon-dev/core/base.css";
+@import "@duskmoon-dev/core/themes/sunshine";
+@import "@duskmoon-dev/core/themes/moonlight";
+@import "@duskmoon-dev/core/components/button.css";
+@import "@duskmoon-dev/core/components/input.css";
+@import "@duskmoon-dev/core/components/select.css";
+
+:root {
+  --radius-field: 9px;
+  --radius-box: 16px;
+  --line: #e4e5e9;
+  --edge: #d8dae0;
+  --muted: #666d79;
+  --subtle: #656c7a;
+  --ink: #20232b;
+  --paper: #fff;
+  --canvas: #f7f8fa;
+  --soft: #f3f4f6;
+  --selected: #fff3ce;
+  --accent: #ffcd46;
+  --accent-ink: #30250c;
+  --success: #15855c;
+  --danger: #bd383f;
+  --focus: #c1840a;
+  --shadow: 0 1px 3px #18213605;
+  --color-primary: var(--accent);
+  --color-primary-content: var(--accent-ink);
+  --color-surface: var(--paper);
+  --color-on-surface: var(--ink);
+  --color-on-surface-variant: var(--muted);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  letter-spacing: -.008em;
+  scroll-behavior: auto;
+}
+:root[data-theme="moonlight"] {
+  --ink: #eeeff4;
+  --muted: #b8bbc6;
+  --subtle: #a5a9b7;
+  --paper: #21232b;
+  --canvas: #17191f;
+  --soft: #2c2f39;
+  --line: #363944;
+  --edge: #484c59;
+  --selected: #473c24;
+  --accent: #ffd164;
+  --success: #76dbae;
+  --danger: #ffa1a9;
+  --focus: #ffd164;
+}
+button, summary { font: inherit; }
+.btn, el-dm-button::part(button) {
+  height: 39px;
+  min-height: 39px;
+  width: auto;
+  padding: 0 15px;
+  border-radius: 9px;
+  letter-spacing: -.005em;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 570;
+  text-transform: none;
+  white-space: normal;
+  box-shadow: none;
+  gap: 7px;
+}
+el-dm-button::part(content) { gap: 7px; }
+.btn-primary, el-dm-button::part(button) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid #91590918;
+  box-shadow: 0 1px 2px #884e0c0f;
+}
+.btn-primary:hover, el-dm-button:hover::part(button) { background: color-mix(in oklch, var(--accent) 90%, #d88e00); }
+.btn-outline, .btn-ghost { background: var(--paper); border: 1px solid var(--edge); color: var(--ink); }
+.btn-ghost { border-color: transparent; }
+.btn-outline:hover, .btn-ghost:hover, .icon-button:hover, .text-button:hover, .flyout button:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+.btn svg, el-dm-button svg { flex: none; }
+.btn-error { background: #b92d39; color: white; border: 1px solid #b92d39; }
+.icon-button, .text-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--muted);
+  gap: 6px;
+  border-radius: 7px;
+  height: 32px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.icon-button { width: 32px; flex: none; }
+.text-button { padding-inline: 7px; }
+.panel-heading > .text-button { margin-inline-end: -7px; }
+.danger, button.danger:hover, .form-error { color: var(--danger); }
+.form-error { font-size: 13px; }
+.form-error:empty { display: none; }
+label:not(.plain-select, .switch-label), legend { display: block; font-weight: 540; }
+.input, .select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 42px;
+  min-height: 0;
+  padding: 0 13px;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-field);
+  box-shadow: 0 1px 2px #18213904;
+  font-size: 14px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+.select { padding-inline-end: 34px; }
+.input:hover, .select:hover { border-color: var(--subtle); }
+.input:focus, .select:focus { border-color: var(--focus); box-shadow: 0 0 0 3px #f4b81824; outline: none; }
+.input::placeholder { color: var(--subtle); }
+.input:user-invalid { border-color: var(--danger); }
