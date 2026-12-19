@@ -33,6 +33,14 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
       - name: Update extension version
         env:
           VERSION: ${{ inputs.version }}
@@ -59,11 +67,21 @@ jobs:
           '
 
       - name: Package extension
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y zip
+          sudo apt-get install -y zip unzip
           bun install --frozen-lockfile
           bun run release
+          unzip -tq yellow-dogxy-extension/release.zip
+          cp yellow-dogxy-extension/release.zip "yellow-dogxy-${VERSION}.zip"
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yellow-dogxy-${{ inputs.version }}
+          path: yellow-dogxy-${{ inputs.version }}.zip
 
       - name: Commit version bump and tag
         env:
@@ -88,7 +106,6 @@ jobs:
           VERSION: ${{ inputs.version }}
           GIT_REF: ${{ inputs.git_ref }}
         run: |
-          cp yellow-dogxy-extension/release.zip "yellow-dogxy-${VERSION}.zip"
           gh release create "v${VERSION}" \
             "yellow-dogxy-${VERSION}.zip" \
             --target "${GIT_REF}" \
