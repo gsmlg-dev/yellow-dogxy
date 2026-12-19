@@ -1,5 +1,5 @@
 module.exports = () => ({
-  schemaVersion: 2,
+  schemaVersion: 3,
   "-enableQuickSwitch": false,
   "-refreshOnProfileChange": true,
   "-startupProfileName": "",
@@ -42,20 +42,30 @@ module.exports = () => ({
       {
         condition: {
           pattern: "internal.example.com",
-          conditionType: "HostWildcardCondition"
+          conditionType: "DomainCondition"
         },
 
         profileName: "direct"
       },
       {
         condition: {
-          pattern: "*.example.com",
-          conditionType: "HostWildcardCondition"
+          pattern: "example.com",
+          conditionType: "DomainSuffixCondition"
         },
 
         profileName: "proxy"
       }
     ],
+    builtinRules: {
+      local: {
+        enabled: true,
+        profileName: "direct"
+      },
+      privateNetwork: {
+        enabled: true,
+        profileName: "direct"
+      }
+    },
     name: "auto switch",
     color: "#99dd99",
     defaultProfileName: "direct"

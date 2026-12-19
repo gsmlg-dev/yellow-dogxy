@@ -177,6 +177,7 @@ describe('Backup import', function() {
       options => { options['+auto switch'].rules = {}; },
       options => { delete options['+auto switch'].rules[0].condition; },
       options => { options['+auto switch'].rules[0].condition.pattern = {}; },
+      options => { options['+auto switch'].builtinRules = {local: {enabled: 'yes', profileName: 'direct'}}; },
       options => { options['-quickSwitchProfiles'] = ['proxy', null]; }
     ]) {
       const data = defaultOptions();

@@ -166,8 +166,24 @@ class ChromeOptions extends YellowDogxyTarget.Options {
     this._monitorWebRequests = enabled;
     if (enabled && (this._requestMonitor == null)) {
       this._tabRequestInfoPorts = {};
-      const wildcardForReq = req => YellowDogxyPac.wildcardForUrl(req.url);
-      this._requestMonitor = new WebRequestMonitor(wildcardForReq);
+      const domainForReq = req => YellowDogxyPac.baseDomainForUrl(req.url);
+      const isAlreadyMatched = req => {
+        if (!req.url) { return false; }
+        let profile = this.currentProfile();
+        const seen = new Set();
+        while (profile?.profileType === 'VirtualProfile' && !seen.has(profile.name)) {
+          seen.add(profile.name);
+          profile = this.profile(profile.defaultProfileName);
+        }
+        if (profile?.profileType !== 'SwitchProfile') { return false; }
+        const request = YellowDogxyPac.Conditions.requestFromUrl(req.url);
+        if (this._tempRules?.some(rule => YellowDogxyPac.Conditions.match(rule.condition, request))) {
+          return true;
+        }
+        const matched = YellowDogxyPac.Profiles.match(profile, request);
+        return matched != null && !Array.isArray(matched);
+      };
+      this._requestMonitor = new WebRequestMonitor(domainForReq, isAlreadyMatched);
       this._requestMonitor.watchTabs((tabId, info) => {
         if (!this._monitorWebRequests) { return; }
         if (info.errorCount > 0) {
@@ -344,10 +360,12 @@ class ChromeOptions extends YellowDogxyTarget.Options {
       }
       if (url.substr(0, 6) === 'about:') { return result; }
       if (url.substr(0, 4) === 'moz-') { return result; }
-      const domain = YellowDogxyPac.getBaseDomain(Url.parse(url).hostname);
+      const hostname = Url.parse(url).hostname;
+      const domain = YellowDogxyPac.getBaseDomain(hostname);
 
       return {
         url,
+        hostname,
         domain,
         tempRuleProfileName: this.queryTempRule(domain),
         errorCount

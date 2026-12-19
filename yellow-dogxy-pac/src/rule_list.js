@@ -35,29 +35,16 @@ module.exports = (exports = {
           list = exclusive_rules;
           line = line.substring(2);
         }
-        var cond =
-          line[0] === '/' ?{
-            conditionType: 'UrlRegexCondition',
-            pattern: line.substring(1, line.length - 1)
+        if (line[0] === '|' && line[1] === '|') {
+          const domain = Conditions.normalizeDomain(line.substring(2), true);
+          if (Conditions.isValidDomain(domain)) {
+            list.push({
+              condition: {conditionType: 'DomainSuffixCondition', pattern: domain},
+              profileName: profile,
+              source
+            });
           }
-          : line[0] === '|' ?
-            line[1] === '|' ?{
-              conditionType: 'HostWildcardCondition',
-              pattern: "*." + line.substring(2)
-            }
-            :{
-              conditionType: 'UrlWildcardCondition',
-              pattern: line.substring(1) + "*"
-            }
-          : line.indexOf('*') < 0 ?{
-            conditionType: 'KeywordCondition',
-            pattern: line
-          }
-          :{
-            conditionType: 'UrlWildcardCondition',
-            pattern: 'http://*' + line + '*'
-          };
-        list.push({condition: cond, profileName: profile, source});
+        }
       }
       // Exclusive rules have higher priority, so they come first.
       return exclusive_rules.concat(normal_rules);
@@ -143,27 +130,26 @@ module.exports = (exports = {
     conditionFromLegacyWildcard(pattern) {
       if (pattern[0] === '@') {
         pattern = pattern.substring(1);
-      } else {
-        if ((pattern.indexOf('://') <= 0) && (pattern[0] !== '*')) {
-          pattern = '*' + pattern;
-        }
-        if (pattern[pattern.length - 1] !== '*') {
-          pattern += '*';
-        }
       }
-
-      const host = Conditions.urlWildcard2HostWildcard(pattern);
-      if (host) {
+      const hostMatch = pattern.match(/^(?:\*:\/\/)?([^/:]+)(?:\/\*?)?$/);
+      if (!hostMatch) { return null; }
+      const rawHost = hostMatch[1];
+      if (rawHost.startsWith('*.') || rawHost.startsWith('.')) {
+        const domain = Conditions.normalizeDomain(rawHost, true);
+        if (!Conditions.isValidDomain(domain)) { return null; }
+        return {conditionType: 'DomainSuffixCondition', pattern: domain};
+      }
+      const addr = Conditions.parseIp(rawHost);
+      if (addr) {
         return {
-          conditionType: 'HostWildcardCondition',
-          pattern: host
-        };
-      } else {
-        return {
-          conditionType: 'UrlWildcardCondition',
-          pattern
+          conditionType: 'IpCondition',
+          ip: Conditions.normalizeIp(addr),
+          prefixLength: addr.subnetMask
         };
       }
+      const domain = Conditions.normalizeDomain(rawHost);
+      if (!Conditions.isValidDomain(domain)) { return null; }
+      return {conditionType: 'DomainCondition', pattern: domain};
     },
 
     parseLegacy(text, matchProfileName, defaultProfileName) {
@@ -195,17 +181,9 @@ module.exports = (exports = {
           list = exclusive_rules;
           line = line.substring(1);
         }
-        var cond = (() => { switch (section) {
-          case 'WILDCARD':
-            return exports['Switchy'].conditionFromLegacyWildcard(line);
-          case 'REGEXP':
-            return {
-              conditionType: 'UrlRegexCondition',
-              pattern: line
-            };
-          default:
-            return null;
-        } })();
+        var cond = section === 'WILDCARD'
+          ? exports['Switchy'].conditionFromLegacyWildcard(line)
+          : null;
         if (cond != null) {
           list.push({condition: cond, profileName: profile, source});
         }

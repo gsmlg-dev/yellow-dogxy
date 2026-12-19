@@ -10,7 +10,7 @@ const PrefixedStorage = require('../../yellow-dogxy-extension/src/module/prefixe
 describe('Options storage', function() {
   const profile = name => ({name, profileType: 'FixedProfile'});
   const settings = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     '-downloadInterval': 0,
     '-showInspectMenu': true,
     '-showExternalProfile': true,
@@ -204,6 +204,45 @@ describe('Options storage', function() {
     await sync.copyTo(local);
     const stored = await local.get(null);
     expect(stored['+work']).to.eql(profile('work'));
-    expect(stored.schemaVersion).to.equal(2);
+    expect(stored.schemaVersion).to.equal(3);
+  });
+
+  it('upgrades schemaVersion 2 switch rules and removes obsolete condition flags', async function() {
+    sync.enabled = false;
+    await local.set({
+      schemaVersion: 2,
+      '-showConditionTypes': 1,
+      '-exportLegacyRuleList': true,
+      '+proxy': profile('proxy'),
+      '+auto switch': {
+        name: 'auto switch',
+        profileType: 'SwitchProfile',
+        defaultProfileName: 'direct',
+        rules: [
+          {profileName: 'proxy', condition: {conditionType: 'HostWildcardCondition', pattern: '*.openai.com|api.example.com'}},
+          {profileName: 'direct', condition: {conditionType: 'HostWildcardCondition', pattern: '10.1.2.3'}},
+          {profileName: 'proxy', condition: {conditionType: 'HostWildcardCondition', pattern: 'foo*bar.com'}},
+          {profileName: 'direct', condition: {conditionType: 'IpCondition', ip: '192.168.0.0', prefixLength: 16}},
+          {profileName: 'proxy', condition: {conditionType: 'UrlRegexCondition', pattern: '^https://'}},
+          {profileName: 'proxy', condition: {conditionType: 'FalseCondition', pattern: '*.disabled.com'}}
+        ]
+      }
+    });
+    const options = await start();
+    const all = options.getAll();
+    expect(all.schemaVersion).to.equal(3);
+    expect(all).not.to.have.property('-showConditionTypes');
+    expect(all).not.to.have.property('-exportLegacyRuleList');
+    const sw = all['+auto switch'];
+    expect(sw.rules).to.eql([
+      {profileName: 'proxy', condition: {conditionType: 'DomainSuffixCondition', pattern: 'openai.com'}},
+      {profileName: 'proxy', condition: {conditionType: 'DomainCondition', pattern: 'api.example.com'}},
+      {profileName: 'direct', condition: {conditionType: 'IpCondition', ip: '10.1.2.3', prefixLength: 32}},
+      {profileName: 'direct', condition: {conditionType: 'IpCondition', ip: '192.168.0.0', prefixLength: 16}}
+    ]);
+    expect(sw.builtinRules).to.eql({
+      local: {enabled: true, profileName: 'direct'},
+      privateNetwork: {enabled: true, profileName: 'direct'}
+    });
   });
 });

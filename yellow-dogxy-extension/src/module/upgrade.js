@@ -194,24 +194,18 @@ module.exports = function(oldOptions, i18n) {
     const rules = (() => { try { return JSON.parse(oldOptions['rules']); } catch (error4) {} })();
     if (rules) {
       const conditionFromRule = function(rule) {
-        switch (rule['patternType']) {
-          case 'wildcard':
-            var pattern = rule['urlPattern'];
-            return YellowDogxyPac.RuleList['Switchy'].conditionFromLegacyWildcard(pattern);
-          default:
-            return {
-              conditionType: 'UrlRegexCondition',
-              pattern: rule['urlPattern']
-            };
-        }
+        if (rule['patternType'] !== 'wildcard') { return null; }
+        return YellowDogxyPac.RuleList['Switchy'].conditionFromLegacyWildcard(rule['urlPattern']);
       };
       auto.rules = (() => {
         const result = [];
         for (_ of Object.keys(rules || {})) {
           rule = rules[_];
+          const condition = conditionFromRule(rule);
+          if (!condition) { continue; }
           result.push({
             profileName: nameMap[rule['profileId']] || 'direct',
-            condition: conditionFromRule(rule),
+            condition,
             note: rule.name
           });
         }

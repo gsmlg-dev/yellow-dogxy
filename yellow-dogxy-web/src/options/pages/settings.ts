@@ -9,7 +9,7 @@ import {parseBackup, validUrl} from '../store';
 
 function setting(key: `-${string}`, label: string) {
   return el('div', 'setting-row', toggle(t(label), !!store.draft[key], value => {
-    store.draft[key] = key === '-showConditionTypes' ? Number(value) : value;
+    store.draft[key] = value;
     update();
   }));
 }
@@ -31,8 +31,7 @@ export function generalPage() {
       setting('-refreshOnProfileChange', 'options_refreshOnProfileChange'),
       setting('-confirmDeletion', 'options_confirmDeletion'),
       setting('-showInspectMenu', 'options_showInspectMenu'),
-      setting('-addConditionsToBottom', 'options_addConditionsToBottom'),
-      setting('-showConditionTypes', 'options_showConditionTypesAdvanced'))),
+      setting('-addConditionsToBottom', 'options_addConditionsToBottom'))),
     panel(Globe, t('options_group_networkRequests'), fragment(
       setting('-monitorWebRequests', 'options_monitorWebRequests'),
       setting('-showExternalProfile', 'options_showExternalProfile'))),
@@ -152,8 +151,7 @@ export function ioPage() {
     panel(ArrowDownToLine, t('options_restoreOnlineSubmit'), fragment(file,
       button(FileUp, t('options_restoreLocal'), () => file.click()), online)),
     panel(MousePointerClick, t('options_group_importExportProfile'), fragment(
-      el('p', 'description', t('options_exportProfileHelp')),
-      setting('-exportLegacyRuleList', 'options_exportLegacyRuleList'))));
+      el('p', 'description', t('options_exportProfileHelp')))));
 }
 
 export function aboutPage() {

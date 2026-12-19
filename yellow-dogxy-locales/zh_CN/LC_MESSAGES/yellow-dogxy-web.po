@@ -63,7 +63,25 @@ msgstr ""
 "example.com</code> 的域名层数为 3，而 <code>internal</code> 的域名层数为 1."
 
 msgid "condition_IpCondition"
-msgstr "IP 地址字面量"
+msgstr "IP / CIDR"
+
+msgid "condition_DomainCondition"
+msgstr "精确域名"
+
+msgid "condition_help_DomainCondition"
+msgstr "仅精确匹配该域名（主机名）。例如：example.com 只匹配 example.com，不匹配 www.example.com。"
+
+msgid "condition_DomainSuffixCondition"
+msgstr "域名及子域名"
+
+msgid "condition_help_DomainSuffixCondition"
+msgstr "匹配该域名及其所有子域名。例如：example.com 同时匹配 example.com 和 www.example.com。"
+
+msgid "condition_LocalCondition"
+msgstr "本机"
+
+msgid "condition_PrivateNetworkCondition"
+msgstr "内网"
 
 msgid "condition_help_IpCondition"
 msgstr ""
@@ -1306,3 +1324,21 @@ msgstr "了解详情"
 
 msgid "ui_noFailures"
 msgstr "当前标签页没有失败的请求。"
+
+msgid "ui_invalidDomain"
+msgstr "请输入纯域名，不含协议、端口、路径和通配符。"
+
+msgid "ui_unsupportedCondition"
+msgstr "仅支持精确域名、域名及子域名和 IP / CIDR 规则。"
+
+msgid "ui_builtinRules"
+msgstr "内置规则"
+
+msgid "ui_builtinRulesHelp"
+msgstr "在自定义规则之后、默认情景模式之前匹配。"
+
+msgid "ui_builtinLocalHelp"
+msgstr "localhost、*.localhost、127.0.0.0/8、::1"
+
+msgid "ui_builtinPrivateHelp"
+msgstr "10.0.0.0/8、172.16.0.0/12、192.168.0.0/16"

@@ -73,6 +73,11 @@ exports.wildcardForDomain = function(domain) {
 };
 
 const Url = require('url');
+exports.baseDomainForUrl = function(url) {
+  const domain = Url.parse(url).hostname;
+  return exports.getBaseDomain(domain);
+};
+
 exports.wildcardForUrl = function(url) {
   const domain = Url.parse(url).hostname;
   return exports.wildcardForDomain(domain);

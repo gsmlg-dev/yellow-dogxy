@@ -10,6 +10,89 @@ const isOptionKey = key => key === 'schemaVersion' || key[0] === '-' || key[0] =
 const optionsOnly = items => Object.fromEntries(
   Object.entries(items).filter(([key]) => isOptionKey(key)));
 
+function migrateRuleToV3(rule) {
+  if (!rule || !rule.condition || typeof rule.profileName !== 'string') { return []; }
+  const {Conditions} = YellowDogxyPac;
+  const {condition} = rule;
+  const emit = nextCondition => [{...rule, condition: nextCondition}];
+  switch (condition.conditionType) {
+    case 'DomainCondition': {
+      const domain = Conditions.normalizeDomain(condition.pattern);
+      return Conditions.isValidDomain(domain)
+        ? emit({conditionType: 'DomainCondition', pattern: domain})
+        : [];
+    }
+    case 'DomainSuffixCondition': {
+      const domain = Conditions.normalizeDomain(condition.pattern, true);
+      return Conditions.isValidDomain(domain)
+        ? emit({conditionType: 'DomainSuffixCondition', pattern: domain})
+        : [];
+    }
+    case 'IpCondition': {
+      const text = condition.prefixLength != null
+        ? `${condition.ip}/${condition.prefixLength}`
+        : condition.ip;
+      const addr = Conditions.parseIp(text);
+      return addr
+        ? emit({
+          conditionType: 'IpCondition',
+          ip: Conditions.normalizeIp(addr),
+          prefixLength: addr.subnetMask
+        })
+        : [];
+    }
+    case 'HostWildcardCondition': {
+      const results = [];
+      for (const raw of String(condition.pattern || '').split('|')) {
+        const part = raw.trim();
+        if (!part) { continue; }
+        if (part.startsWith('*.') || part.startsWith('**.') || part.startsWith('.')) {
+          const domain = Conditions.normalizeDomain(part, true);
+          if (Conditions.isValidDomain(domain)) {
+            results.push({...rule, condition: {conditionType: 'DomainSuffixCondition', pattern: domain}});
+          }
+          continue;
+        }
+        const addr = Conditions.parseIp(part);
+        if (addr) {
+          results.push({
+            ...rule,
+            condition: {
+              conditionType: 'IpCondition',
+              ip: Conditions.normalizeIp(addr),
+              prefixLength: addr.subnetMask
+            }
+          });
+          continue;
+        }
+        const domain = Conditions.normalizeDomain(part);
+        if (Conditions.isValidDomain(domain)) {
+          results.push({...rule, condition: {conditionType: 'DomainCondition', pattern: domain}});
+        }
+      }
+      return results;
+    }
+    default:
+      return [];
+  }
+}
+
+function tempConditionForDomain(domain) {
+  const {Conditions} = YellowDogxyPac;
+  const addr = Conditions.parseIp(domain);
+  if (addr) {
+    return {
+      conditionType: 'IpCondition',
+      ip: Conditions.normalizeIp(addr),
+      prefixLength: addr.subnetMask
+    };
+  }
+  return {
+    conditionType: 'DomainSuffixCondition',
+    pattern: Conditions.normalizeDomain(domain, true)
+  };
+}
+
 class ProfileNotExistError extends Error {
   constructor(profileName) {
     super(`Profile ${profileName} does not exist!`);
@@ -250,6 +333,29 @@ class Options {
       version = (changes['schemaVersion'] = (options['schemaVersion'] = 2));
     }
     if (version === 2) {
+      const defaults = YellowDogxyPac.Profiles.defaultBuiltinRules();
+      for (const key of Object.keys(options)) {
+        if (key[0] !== '+') { continue; }
+        const profile = options[key];
+        if (profile?.profileType !== 'SwitchProfile') { continue; }
+        profile.rules = (profile.rules || []).flatMap(migrateRuleToV3);
+        const existing = profile.builtinRules || {};
+        profile.builtinRules = {
+          local: existing.local || {...defaults.local},
+          privateNetwork: existing.privateNetwork || {...defaults.privateNetwork}
+        };
+        YellowDogxyPac.Profiles.updateRevision(profile);
+        changes[key] = profile;
+      }
+      for (const obsolete of ['-showConditionTypes', '-exportLegacyRuleList']) {
+        if (obsolete in options) {
+          delete options[obsolete];
+          changes[obsolete] = undefined;
+        }
+      }
+      version = (changes['schemaVersion'] = (options['schemaVersion'] = 3));
+    }
+    if (version === 3) {
       // Current schemaVersion.
       return Promise.resolve([options, changes]);
     } else {
@@ -899,20 +1005,22 @@ class Options {
     }
     if (this.queryTempRule(domain) === profileName) { return Promise.resolve(); }
 
-    const pattern = '*.' + domain;
+    const condition = tempConditionForDomain(domain);
+    const tag = YellowDogxyPac.Conditions.tag(condition);
     const rule = {
-      condition: {conditionType: 'HostWildcardCondition', pattern},
+      condition,
       profileName,
       isTempRule: true
     };
     const tempRules = this._tempRules.slice();
-    const index = tempRules.findIndex(item => item.condition.pattern === pattern);
+    const index = tempRules.findIndex(item => YellowDogxyPac.Conditions.tag(item.condition) === tag);
     tempRules[index < 0 ? tempRules.length : index] = rule;
     return this.applyProfile(this._currentProfileName, {tempRules});
   }
 
   queryTempRule(domain) {
-    const rule = this._tempRules.find(item => item.condition.pattern === '*.' + domain);
+    const tag = YellowDogxyPac.Conditions.tag(tempConditionForDomain(domain));
+    const rule = this._tempRules.find(item => YellowDogxyPac.Conditions.tag(item.condition) === tag);
     return rule?.profileName || null;
   }
 

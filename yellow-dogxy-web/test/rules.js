@@ -63,19 +63,34 @@ describe('Switch profile editor', function() {
     expect(() => preparePatch(initial(), options, initial())).to.throw();
   });
 
-  it('guards regexes, days, IP addresses and range limits', function() {
-    expect(conditionError({conditionType: 'UrlRegexCondition', pattern: '['})).to.equal('ui_invalidRegex');
-    expect(conditionError({conditionType: 'WeekdayCondition', days: '-------'})).to.equal('ui_invalidDays');
-    expect(conditionError({conditionType: 'TimeCondition', startHour: 10, endHour: 9})).to.equal('ui_invalidRange');
+  it('guards domain, domain suffix, IP CIDR, and rejects unsupported condition types', function() {
+    expect(conditionError({conditionType: 'DomainCondition', pattern: 'example.com'})).to.equal('');
+    expect(conditionError({conditionType: 'DomainCondition', pattern: '*.example.com'})).to.equal('ui_invalidDomain');
+    expect(conditionError({conditionType: 'DomainCondition', pattern: 'https://example.com'})).to.equal('ui_invalidDomain');
+    expect(conditionError({conditionType: 'DomainSuffixCondition', pattern: 'openai.com'})).to.equal('');
+    expect(conditionError({conditionType: 'DomainSuffixCondition', pattern: '*.openai.com'})).to.equal('');
+    expect(conditionError({conditionType: 'DomainSuffixCondition', pattern: 'foo.*.com'})).to.equal('ui_invalidDomain');
+    expect(conditionError({conditionType: 'IpCondition', ip: '192.168.0.0/16'})).to.equal('');
     expect(conditionError({conditionType: 'IpCondition', ip: '255.2.3.4/33'})).to.equal('ui_invalidIp');
-    expect(conditionError({conditionType: 'FalseCondition'})).to.equal('');
+    expect(conditionError({conditionType: 'IpCondition', ip: ''})).to.equal('ui_missingPattern');
+    expect(conditionError({conditionType: 'UrlRegexCondition', pattern: '.*'})).to.equal('ui_unsupportedCondition');
+    expect(conditionError({conditionType: 'LocalCondition'})).to.equal('ui_unsupportedCondition');
   });
 
-  it('serializes IP ranges using the PAC schema without rewriting the typed draft', function() {
+  it('rejects built-in Local and Private rules in Switch Source editor', function() {
+    const text = '[YellowDogxy Conditions]\n@with result\n\nLocal: +direct\n\n* +direct';
+    expect(() => applySource(text, profile, options)).to.throw('ui_unsupportedCondition');
+  });
+
+  it('normalizes pasted *.domain suffix patterns and IP ranges on save without mutating draft', function() {
     profile.rules[0].condition = {conditionType: 'IpCondition', ip: '10.0.0.0/8'};
+    profile.rules[1].condition = {conditionType: 'DomainSuffixCondition', pattern: '*.OpenAI.com'};
     const delta = preparePatch(initial(), options, initial());
     expect(delta['+auto switch'][1].rules[0].condition).to.deep.equal({
       conditionType: 'IpCondition', ip: '10.0.0.0', prefixLength: 8
+    });
+    expect(delta['+auto switch'][1].rules[1].condition).to.deep.equal({
+      conditionType: 'DomainSuffixCondition', pattern: 'openai.com'
     });
     expect(profile.rules[0].condition.ip).to.equal('10.0.0.0/8');
   });

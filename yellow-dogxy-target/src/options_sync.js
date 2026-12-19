@@ -277,7 +277,7 @@ class OptionsSync {
   copyTo(local, snapshot) {
     return Promise.join(local.get(null), snapshot ?? this.storage.get(null), (base, changes) => {
       for (const items of [base, changes]) {
-        if ('schemaVersion' in items && ![1, 2].includes(items.schemaVersion)) {
+        if ('schemaVersion' in items && ![1, 2, 3].includes(items.schemaVersion)) {
           throw new Error('Unsupported options schema');
         }
       }

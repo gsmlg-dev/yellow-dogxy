@@ -2,64 +2,83 @@ import {ChevronLeft, ChevronRight, CodeXml, Copy, ListFilter, ListOrdered, Plus,
 import {redraw, store, toggleSource, update, view} from '../app';
 import {button, confirmAction, dragOver, drop, editor, el, fragment, icon, iconButton, panel, profileSelect,
   reorder, select, toggle} from '../components';
-import {Conditions, move, profileKey, results} from '../model';
+import {move, profileKey, results} from '../model';
 import type {Condition, Profile, Rule, SwitchProfile} from '../model';
-import {advancedTypes, attachment, basicTypes, conditionError, fallbackOwner, ipText, newCondition, rulesPerPage as pageSize, toggleList} from '../rules';
+import {attachment, conditionError, conditionTypes, ensureBuiltinRules, fallbackOwner, ipText, newCondition,
+  rulesPerPage as pageSize, toggleList} from '../rules';
+import {normalizeDomain} from '../../shared/condition';
 import {t} from '../services/i18n';
 import {remotePage} from './remote';
 
 function conditionFields(condition: Condition, changed: () => void) {
   const type = condition.conditionType;
+  const ip = type === 'IpCondition';
   const group = el('div', 'condition-field');
   const validate = () => {
     group.querySelector('small')?.remove();
     const issue = conditionError(condition);
     if (issue) group.append(el('small', 'form-error', t(issue)));
-    else if (type === 'HostWildcardCondition' && /[:/]/.test(condition.pattern || '')) {
-      group.append(el('small', 'muted', t('ui_hostOnly')));
-    }
   };
   const edit = () => { validate(); changed(); };
-  const number = (field: 'minValue' | 'maxValue' | 'startHour' | 'endHour', max: number, label: string) => {
-    const input = el('input', {className: 'input', type: 'number', min: '0', max: String(max), ariaLabel: label,
-      required: true, value: Number.isFinite(condition[field]) ? String(condition[field]) : ''});
-    input.oninput = () => { condition[field] = input.valueAsNumber; edit(); };
-    return input;
+  const input = el('input', {
+    className: 'input mono',
+    ariaLabel: t('options_conditionDetails'),
+    spellcheck: false,
+    placeholder: ip ? '192.168.0.0/16' : 'example.com',
+    value: ip ? ipText(condition) : condition.pattern || ''
+  });
+  input.oninput = () => {
+    if (ip) {
+      condition.ip = input.value;
+      delete condition.prefixLength;
+    } else {
+      condition.pattern = input.value;
+    }
+    edit();
   };
-  if (type === 'TimeCondition' || type === 'HostLevelsCondition') {
-    const time = type === 'TimeCondition';
-    group.append(el('div', 'range',
-      number(time ? 'startHour' : 'minValue', time ? 23 : 99, t('ui_from')), '–',
-      number(time ? 'endHour' : 'maxValue', time ? 23 : 99, t('ui_to'))));
-  } else if (type === 'WeekdayCondition') {
-    const days: boolean[] = Conditions.getWeekdayList(condition);
-    group.append(el('div', 'days', ...days.map((checked, i) => {
-      const day = el('input', {type: 'checkbox', checked});
-      day.onchange = () => {
-        days[i] = day.checked;
-        condition.days = days.map((selected, index) => selected ? 'SMTWtFs'[index] : '-').join('');
-        delete condition.startDay;
-        delete condition.endDay;
+  if (type === 'DomainSuffixCondition') {
+    input.onblur = () => {
+      const normalized = normalizeDomain(input.value, true);
+      if (normalized !== input.value) {
+        input.value = normalized;
+        condition.pattern = normalized;
         edit();
-      };
-      return el('label', {}, day, t('options_weekDayShort_' + i));
-    })));
-  } else {
-    const ip = type === 'IpCondition';
-    const input = el('input', {className: 'input mono', ariaLabel: t('options_conditionDetails'), spellcheck: false,
-      disabled: type === 'FalseCondition' || type === 'TrueCondition', placeholder: ip ? '192.168.0.0/16' : '',
-      value: ip ? ipText(condition) : type === 'TrueCondition' ? '*' : condition.pattern || ''});
-    input.oninput = () => {
-      if (ip) {
-        condition.ip = input.value;
-        delete condition.prefixLength;
-      } else condition.pattern = input.value;
-      edit();
+      }
     };
-    group.append(input);
   }
+  group.append(input);
   validate();
   return group;
+}
+
+function builtinRulesSection(profile: SwitchProfile, choices: Profile[]) {
+  const builtin = ensureBuiltinRules(profile);
+  const items: Array<{key: 'local' | 'privateNetwork'; label: string; help: string}> = [
+    {key: 'local', label: t('condition_LocalCondition'), help: t('ui_builtinLocalHelp')},
+    {key: 'privateNetwork', label: t('condition_PrivateNetworkCondition'), help: t('ui_builtinPrivateHelp')}
+  ];
+  return el('div', 'builtin-rules',
+    el('div', 'builtin-header', el('strong', {}, t('ui_builtinRules')), el('small', {}, t('ui_builtinRulesHelp'))),
+    ...items.map(({key, label, help}) => {
+      const rule = builtin[key];
+      const row = el('div', 'builtin-rule',
+        el('div', 'builtin-info',
+          toggle(label, rule.enabled, enabled => {
+            rule.enabled = enabled;
+            picker.disabled = !enabled;
+            row.classList.toggle('is-disabled', !enabled);
+            update(profile);
+          }),
+          el('small', 'mono muted', help)),
+        profileSelect(label, rule.profileName, choices, value => {
+          rule.profileName = value;
+          update(profile);
+        }));
+      const picker = row.querySelector<HTMLSelectElement>('select')!;
+      picker.disabled = !rule.enabled;
+      row.classList.toggle('is-disabled', !rule.enabled);
+      return row;
+    }));
 }
 
 function ruleTable(profile: SwitchProfile, rebuild: () => void) {
@@ -67,9 +86,7 @@ function ruleTable(profile: SwitchProfile, rebuild: () => void) {
   const options = store.draft;
   const choices = results(options, profile);
   const fallback = fallbackOwner(options, profile);
-  const advanced = !!options['-showConditionTypes'] || view.showAdvancedTypes ||
-    rules.some(rule => !basicTypes.includes(rule.condition.conditionType));
-  const types = (advanced ? advancedTypes : basicTypes).map((type): [string, string] => [type, t('condition_' + type)]);
+  const types = conditionTypes.map((type): [string, string] => [type, t('condition_' + type)]);
   const moveRow = (from: number, to: number) => {
     move(rules, from, to);
     view.page = Math.floor(to / pageSize);
@@ -88,7 +105,7 @@ function ruleTable(profile: SwitchProfile, rebuild: () => void) {
   const addRule = () => {
     const last = rules.at(-1);
     const type = last?.condition.conditionType;
-    const condition = newCondition(type && type !== 'FalseCondition' ? type : 'HostWildcardCondition');
+    const condition = newCondition(type && (conditionTypes as readonly string[]).includes(type) ? type : 'DomainSuffixCondition');
     rules.push({condition, profileName: last?.profileName || fallback.defaultProfileName!});
     focusRow(rules.length - 1);
   };
@@ -141,10 +158,6 @@ function ruleTable(profile: SwitchProfile, rebuild: () => void) {
       (view.page + 1) + ' / ' + pages,
       iconButton(ChevronRight, t('ui_next'), () => { view.page++; rebuild(); }, view.page + 1 === pages)),
     el('div', 'flex items-center flex-wrap gap-3',
-      !advanced && el('button', {className: 'text-button', onclick: () => {
-        view.showAdvancedTypes = true;
-        rebuild();
-      }}, t('ui_advanced')),
       el('label', {}, el('input', {type: 'checkbox', checked: view.showNotes,
         onchange: () => { view.showNotes = !view.showNotes; rebuild(); }}), ' ' + t('options_ruleNote')),
       iconButton(RotateCcw, t('options_resetRules'), reset, !rules.length)));
@@ -154,8 +167,7 @@ function ruleTable(profile: SwitchProfile, rebuild: () => void) {
         el('span', {}, t('options_conditionDetails')), el('span', {}, t('options_resultProfile'))),
       ...rules.slice(start, start + pageSize).map((rule, i) => row(rule, start + i)),
       !rules.length && el('p', 'description', t('ui_noRules')), tools),
-    rules.some(rule => rule.condition.conditionType.startsWith('Url')) &&
-      el('p', 'hint', t('condition_alert_fullUrlLimitation')),
+    builtinRulesSection(profile, choices),
     el('div', 'setting-row',
       el('span', {}, t('options_ruleListDefaultProfile'), el('small', {}, t('ui_fallbackHelp'))),
       profileSelect(t('options_ruleListDefaultProfile'), fallback.defaultProfileName!, choices, value => {

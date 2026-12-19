@@ -70,7 +70,25 @@ msgstr ""
 "host level of 3, while <code>internal</code> is of host level 1."
 
 msgid "condition_IpCondition"
-msgstr "IP Literals"
+msgstr "IP / CIDR"
+
+msgid "condition_DomainCondition"
+msgstr "Domain"
+
+msgid "condition_help_DomainCondition"
+msgstr "Matches the exact host name only. Example: example.com matches example.com, not www.example.com."
+
+msgid "condition_DomainSuffixCondition"
+msgstr "Domain & subdomains"
+
+msgid "condition_help_DomainSuffixCondition"
+msgstr "Matches the domain and all of its subdomains. Example: example.com matches both example.com and www.example.com."
+
+msgid "condition_LocalCondition"
+msgstr "Localhost"
+
+msgid "condition_PrivateNetworkCondition"
+msgstr "Private network"
 
 msgid "condition_help_IpCondition"
 msgstr ""
@@ -1408,3 +1426,21 @@ msgstr "Learn more"
 
 msgid "ui_noFailures"
 msgstr "No failed requests for this tab."
+
+msgid "ui_invalidDomain"
+msgstr "Enter a domain name without a protocol, port, path, or wildcards."
+
+msgid "ui_unsupportedCondition"
+msgstr "Only domain, domain & subdomains, and IP / CIDR rules are supported."
+
+msgid "ui_builtinRules"
+msgstr "Built-in rules"
+
+msgid "ui_builtinRulesHelp"
+msgstr "Checked after custom rules and before the default profile."
+
+msgid "ui_builtinLocalHelp"
+msgstr "localhost, *.localhost, 127.0.0.0/8, ::1"
+
+msgid "ui_builtinPrivateHelp"
+msgstr "10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16"

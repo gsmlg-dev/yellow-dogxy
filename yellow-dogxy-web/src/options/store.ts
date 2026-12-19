@@ -25,9 +25,15 @@ function readableProfile(profile: Profile, name: string) {
   if (profile.rules != null && (!Array.isArray(profile.rules) || profile.rules.some(rule => {
     const condition = rule?.condition;
     return typeof rule?.profileName !== 'string' || typeof condition?.conditionType !== 'string' ||
-      (condition.pattern != null && typeof condition.pattern !== 'string') ||
-      (condition.days != null && typeof condition.days !== 'string');
+      (condition.pattern != null && typeof condition.pattern !== 'string');
   }))) return false;
+  if (profile.builtinRules != null) {
+    if (typeof profile.builtinRules !== 'object' || Array.isArray(profile.builtinRules)) return false;
+    for (const key of ['local', 'privateNetwork'] as const) {
+      const entry = profile.builtinRules[key];
+      if (entry != null && (typeof entry.enabled !== 'boolean' || typeof entry.profileName !== 'string')) return false;
+    }
+  }
   return proxyKeys.every(key => {
     const endpoint = profile[key];
     return !endpoint || (typeof endpoint.scheme === 'string' && typeof endpoint.host === 'string');
@@ -44,7 +50,7 @@ export function parseBackup(content: string): Options {
     const data = JSON.parse(json);
     if (data.config && !data.schemaVersion) return data;
     const keys = Object.keys(data).filter(key => key.startsWith('+') || key.startsWith('-'));
-    if (![1, 2].includes(data.schemaVersion) || !keys.length) throw new Error();
+    if (![1, 2, 3].includes(data.schemaVersion) || !keys.length) throw new Error();
     for (const key of keys) {
       if (key.startsWith('+') && !readableProfile(data[key], key.slice(1))) throw new Error();
     }

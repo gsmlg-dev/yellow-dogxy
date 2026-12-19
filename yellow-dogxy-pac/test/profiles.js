@@ -109,7 +109,7 @@ describe('Profiles', function() {
       const options = {'+auto': auto, '+left': left, '+right': right, '+shared': shared};
       Profiles.assertNoCycles(options);
       Profiles.allReferenceSet(auto, options, {profileNotFound: 'ignore'}).should.eql({
-        '+auto': 'auto', '+left': 'left', '+right': 'right', '+shared': 'shared'
+        '+auto': 'auto', '+left': 'left', '+right': 'right', '+shared': 'shared', '+direct': 'direct'
       });
       Profiles.referencedBySet(shared, options).should.eql({
         '+left': 'left', '+right': 'right', '+auto': 'auto'
@@ -225,27 +225,43 @@ function FindProxyForURL(url, host) {
     profile.rules = [
       {
         condition: {
-          conditionType: 'HostWildcardCondition',
+          conditionType: 'DomainCondition',
           pattern: 'company.abc.example.com'
         },
         profileName: 'company'
       },
       {
         condition: {
-          conditionType: 'HostWildcardCondition',
-          pattern: '*.example.com'
+          conditionType: 'DomainSuffixCondition',
+          pattern: 'example.com'
         },
         profileName: 'example'
       },
       {
         condition: {
-          conditionType: 'HostWildcardCondition',
-          pattern: '*.abc.example.com'
+          conditionType: 'DomainSuffixCondition',
+          pattern: 'abc.example.com'
         },
         profileName: 'abc'
       }
     ];
     profile.defaultProfileName = 'default';
+    it('should initialize enabled local and privateNetwork built-in rules defaulting to direct', function() {
+      profile.builtinRules.should.eql({
+        local: {enabled: true, profileName: 'direct'},
+        privateNetwork: {enabled: true, profileName: 'direct'}
+      });
+      testProfile(profile, 'http://localhost:3000/', {
+        condition: {conditionType: 'LocalCondition'},
+        profileName: 'direct',
+        builtin: 'local'
+      }, 'DIRECT');
+      return testProfile(profile, 'http://192.168.1.1/', {
+        condition: {conditionType: 'PrivateNetworkCondition'},
+        profileName: 'direct',
+        builtin: 'privateNetwork'
+      }, 'DIRECT');
+    });
     it('should match requests based on rules', () => testProfile(profile, 'http://company.abc.example.com:998/abc',
       profile.rules[0]));
     it('should respect the order of rules', function() {
@@ -256,45 +272,66 @@ function FindProxyForURL(url, host) {
     });
     it('should return defaultProfileName when no rules match', () => testProfile(profile, 'http://www.example.org:9999/abc',
       ['+default', null]));
-    it('should calulate directly referenced profiles correctly', function() {
+    it('should calculate directly referenced profiles including enabled builtin rules', function() {
       const set = Profiles.directReferenceSet(profile);
       return set.should.eql({
         '+company': 'company',
         '+example': 'example',
         '+abc': 'abc',
-        '+default': 'default'
+        '+default': 'default',
+        '+direct': 'direct'
+      });
+    });
+    it('should update builtin rule targets on replaceRef and ignore disabled builtin targets in references', function() {
+      const custom = Profiles.create('custom', 'SwitchProfile');
+      custom.defaultProfileName = 'default';
+      custom.builtinRules = {
+        local: {enabled: true, profileName: 'office'},
+        privateNetwork: {enabled: false, profileName: 'unused'}
+      };
+      Profiles.directReferenceSet(custom).should.eql({
+        '+default': 'default',
+        '+office': 'office'
+      });
+      Profiles.replaceRef(custom, 'office', 'corp').should.be.true;
+      Profiles.dropCache(custom);
+      custom.builtinRules.local.profileName.should.equal('corp');
+      return Profiles.directReferenceSet(custom).should.eql({
+        '+default': 'default',
+        '+corp': 'corp'
       });
     });
     it('should clear the reference cache on profile revision change', function() {
       profile.revision = 'a';
-      const set = Profiles.directReferenceSet(profile);
-      // Remove 'default' from references.
+      Profiles.directReferenceSet(profile);
       profile.defaultProfileName = 'abc';
       profile.revision = 'b';
       const newSet = Profiles.directReferenceSet(profile);
       return newSet.should.eql({
         '+company': 'company',
         '+example': 'example',
-        '+abc': 'abc'
+        '+abc': 'abc',
+        '+direct': 'direct'
       });
     });
     return it('should clear the reference cache if explicitly requested', function() {
       profile.revision = 'a';
-      const set = Profiles.directReferenceSet(profile);
-      // Remove 'default' from references.
+      Profiles.directReferenceSet(profile);
       profile.defaultProfileName = 'abc';
       Profiles.dropCache(profile);
       const newSet = Profiles.directReferenceSet(profile);
       return newSet.should.eql({
         '+company': 'company',
         '+example': 'example',
-        '+abc': 'abc'
+        '+abc': 'abc',
+        '+direct': 'direct'
       });
     });
   });
   describe('VirtualProfile', function() {
     const profile = Profiles.create('test', 'VirtualProfile');
     profile.defaultProfileName = 'default';
+    it('should not receive switch built-in rules', () => should.not.exist(profile.builtinRules));
     return it('should always return defaultProfileName', () => testProfile(profile, 'http://www.example.com/abc',
       ['+default', null]));
   });
@@ -302,7 +339,7 @@ function FindProxyForURL(url, host) {
     let profile = Profiles.create('test', 'AutoProxyRuleListProfile');
     profile.defaultProfileName = 'default';
     profile.matchProfileName = 'example';
-    profile.ruleList = 'example.com';
+    profile.ruleList = '||example.com';
     profile.revision = 'a';
     it('should calulate directly referenced profiles correctly', function() {
       const set = Profiles.directReferenceSet(profile);
@@ -331,16 +368,16 @@ function FindProxyForURL(url, host) {
       });
     });
     it('should match requests based on the rule list', function() {
-      testProfile(profile, 'http://localhost/example.com',
-        ruleListResult('example', 'example.com'));
-      return testProfile(profile, 'http://localhost/example.org', ['+default', null]);
+      testProfile(profile, 'http://www.example.com/',
+        ruleListResult('example', '||example.com'));
+      return testProfile(profile, 'http://www.example.org/', ['+default', null]);
     });
     it('should update rule list on update', function() {
-      Profiles.update(profile, 'example.org');
+      Profiles.update(profile, '||example.org');
       profile.revision = 'b';
-      testProfile(profile, 'http://localhost/example.com', ['+default', null]);
-      return testProfile(profile, 'http://localhost/example.org',
-        ruleListResult('example', 'example.org'));
+      testProfile(profile, 'http://www.example.com/', ['+default', null]);
+      return testProfile(profile, 'http://www.example.org/',
+        ruleListResult('example', '||example.org'));
     });
     it('should not fail when ruleList is not provided', function() {
       const p = {
@@ -359,13 +396,13 @@ function FindProxyForURL(url, host) {
       profile.matchProfileName = 'example';
 
       profile.format.should.equal('Switchy');
-      Profiles.update(profile, '[AutoProxy]\nexample.org');
+      Profiles.update(profile, '[AutoProxy]\n||example.org');
       profile.format.should.equal('AutoProxy');
 
-      testProfile(profile, 'http://localhost/example.com',
+      testProfile(profile, 'http://www.example.com/',
         ['+default', null]);
-      return testProfile(profile, 'http://localhost/example.org',
-        ruleListResult('example', 'example.org'));
+      return testProfile(profile, 'http://www.example.org/',
+        ruleListResult('example', '||example.org'));
     });
   });
 });

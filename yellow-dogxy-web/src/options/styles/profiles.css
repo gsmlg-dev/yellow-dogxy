@@ -60,15 +60,33 @@
 .rule .note { grid-column: 2 / -2; }
 .rule .select { padding-inline-end: 28px; }
 .rule .form-error { display: block; margin-top: 4px; color: var(--danger); }
-.rule-tools, .range, .days, .pager, .row-actions, .move-buttons { display: flex; gap: 6px; align-items: center; }
+.rule-tools, .pager, .row-actions, .move-buttons { display: flex; gap: 6px; align-items: center; }
 .row-actions { gap: 0; min-height: 38px; }
 .rule-tools { justify-content: space-between; flex-wrap: wrap; }
 .rule-tools .text-button:first-child { color: var(--ink); }
+.builtin-rules {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.builtin-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.builtin-rule {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 210px);
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--soft);
+}
+.builtin-rule.is-disabled { opacity: .68; }
+.builtin-info { display: grid; gap: 4px; min-width: 0; }
+.builtin-info .toggle { justify-content: flex-start; gap: 12px; }
 .grip { height: 38px; width: 20px; cursor: grab; color: var(--subtle); }
 .grip:hover { color: var(--ink); }
 .move-buttons { display: none; }
-.days { flex-wrap: wrap; gap: 4px 7px; }
-.days label { display: flex; gap: 3px; font-size: 12px; }
 .available-profile { max-width: 100%; }
 .available-profile span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cycle-list { display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); }
@@ -105,6 +123,7 @@ el-dm-code-engine:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3
   .rule .select { grid-row: 1; min-width: 0; }
   .rule .order { grid-row: 4; }
   .rule .row-actions { grid-row: 4; grid-column: 2; }
+  .builtin-rule { grid-template-columns: minmax(0, 1fr); }
   .profile-icon { width: 45px; height: 45px; border-radius: 12px; }
   .profile-title { gap: 12px; }
   .panel-heading:has(.segment) { align-items: flex-start; }

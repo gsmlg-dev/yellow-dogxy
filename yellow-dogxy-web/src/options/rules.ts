@@ -1,7 +1,8 @@
 import {attachedName, byName, Conditions, profileKey, Profiles, RuleList} from './model';
-import type {Condition, Options, Profile, Rule, SwitchProfile} from './model';
-import {patternError} from '../shared/condition';
+import type {BuiltinRules, Condition, Options, Profile, Rule, SwitchProfile} from './model';
+import {conditionTypes, normalizeDomain, patternError} from '../shared/condition';
 
+export {conditionTypes};
 export const rulesPerPage = 50;
 
 export class Problem extends Error {
@@ -13,52 +14,61 @@ export class Problem extends Error {
   }
 }
 
-export const basicTypes = ['HostWildcardCondition', 'UrlWildcardCondition', 'UrlRegexCondition', 'FalseCondition'];
-export const advancedTypes = ['HostWildcardCondition', 'HostRegexCondition', 'HostLevelsCondition', 'IpCondition',
-  'UrlWildcardCondition', 'UrlRegexCondition', 'KeywordCondition', 'WeekdayCondition', 'TimeCondition', 'FalseCondition'];
-
 export function newCondition(conditionType: string, pattern = ''): Condition {
   switch (conditionType) {
     case 'IpCondition': return {conditionType, ip: ''};
-    case 'HostLevelsCondition': return {conditionType, minValue: 1, maxValue: 3};
-    case 'TimeCondition': return {conditionType, startHour: 0, endHour: 23};
-    case 'WeekdayCondition': return {conditionType, days: '-MTWtF-'};
-    default: return {conditionType, pattern};
+    case 'DomainSuffixCondition': return {conditionType, pattern: normalizeDomain(pattern, true)};
+    case 'DomainCondition': return {conditionType, pattern: normalizeDomain(pattern, true)};
+    default: return {conditionType: 'DomainSuffixCondition', pattern: normalizeDomain(pattern, true)};
   }
 }
 
 export const ipText = (condition: Condition) => condition.prefixLength == null
   ? condition.ip || '' : condition.ip + '/' + condition.prefixLength;
 
-export function conditionError(condition: Condition) {
-  const {conditionType: type, pattern = ''} = condition;
-  const range = (a = NaN, b = NaN, min: number, max: number) =>
-    Number.isInteger(a) && Number.isInteger(b) && a >= min && b <= max && a <= b;
-  switch (type) {
-    case 'FalseCondition':
-    case 'TrueCondition': return '';
-    case 'IpCondition': return Conditions.parseIp(ipText(condition)) ? '' : 'ui_invalidIp';
-    case 'HostLevelsCondition': return range(condition.minValue, condition.maxValue, 0, 99) ? '' : 'ui_invalidRange';
-    case 'TimeCondition': return range(condition.startHour, condition.endHour, 0, 23) ? '' : 'ui_invalidRange';
-    case 'WeekdayCondition': return Conditions.getWeekdayList(condition).some(Boolean) ? '' : 'ui_invalidDays';
-    default: return patternError(type, pattern);
+export function conditionError(condition: Condition): string {
+  const {conditionType: type} = condition;
+  if (type === 'IpCondition') {
+    const text = ipText(condition);
+    if (!text.trim()) return 'ui_missingPattern';
+    return Conditions.parseIp(text) ? '' : 'ui_invalidIp';
   }
+  if (type === 'DomainCondition' || type === 'DomainSuffixCondition') {
+    return patternError(type, condition.pattern || '');
+  }
+  return 'ui_unsupportedCondition';
 }
 
-export function checkRules(rules: Rule[]) {
+export function checkRules(rules: Rule[], allowBuiltin = false) {
   for (const [index, rule] of rules.entries()) {
+    const type = rule.condition.conditionType;
+    if (allowBuiltin && (type === 'LocalCondition' || type === 'PrivateNetworkCondition' || type === 'TrueCondition')) {
+      continue;
+    }
     const problem = conditionError(rule.condition);
     if (problem) {
       const error = new Problem(problem);
       error.ruleIndex = index;
       throw error;
     }
-    if (rule.condition.conditionType === 'IpCondition' && rule.condition.prefixLength == null) {
+    if (type === 'DomainCondition') {
+      rule.condition.pattern = normalizeDomain(rule.condition.pattern || '', false);
+    } else if (type === 'DomainSuffixCondition') {
+      rule.condition.pattern = normalizeDomain(rule.condition.pattern || '', true);
+    } else if (type === 'IpCondition' && rule.condition.prefixLength == null) {
       const address = Conditions.parseIp(rule.condition.ip);
       rule.condition.ip = Conditions.normalizeIp(address);
       rule.condition.prefixLength = address.subnetMask;
     }
   }
+}
+
+export function ensureBuiltinRules(profile: SwitchProfile): Required<BuiltinRules> {
+  const defaults = Profiles.defaultBuiltinRules();
+  const current = profile.builtinRules ??= {};
+  current.local ??= {...defaults.local};
+  current.privateNetwork ??= {...defaults.privateNetwork};
+  return current as Required<BuiltinRules>;
 }
 
 export function attachment(options: Options, profile: Profile): Profile | undefined {
@@ -117,30 +127,19 @@ export function parseSource(text: string, owner: Profile, options: Options, requ
       throw new Problem('ruleList_error_circularReference', [name]);
     }
   }
-  checkRules(rules);
+  const body = requireResult ? rules.slice(0, -1) : rules;
+  checkRules(body, !requireResult);
   return rules;
 }
 
 export function applySource(text: string, profile: SwitchProfile, options: Options) {
   const rules = parseSource(text, profile, options, true);
   const last = rules.pop();
-  if (!last) throw new Problem('ruleList_error_noDefaultRule');
+  if (!last || last.condition.conditionType !== 'TrueCondition') throw new Problem('ruleList_error_noDefaultRule');
   const fallback = fallbackOwner(options, profile);
   if (last.profileName === fallback.name) throw new Problem('ruleList_error_circularReference', [last.profileName]);
   fallback.defaultProfileName = last.profileName;
   profile.rules = rules;
   Profiles.dropCache(fallback);
   Profiles.dropCache(profile);
-}
-
-export function legacyRules(profile: SwitchProfile, fallback: string) {
-  const wildcard = [], regexp = [];
-  for (const {condition, profileName} of profile.rules) {
-    const prefix = profileName === fallback ? '!' : '';
-    if (condition.conditionType === 'HostWildcardCondition') wildcard.push(prefix + '@*://' + condition.pattern + '/*');
-    if (condition.conditionType === 'UrlWildcardCondition') wildcard.push(prefix + '@' + condition.pattern);
-    if (condition.conditionType === 'UrlRegexCondition') regexp.push(prefix + condition.pattern);
-  }
-  return ['; Summary: Proxy Switchy! Exported Rule List', '#BEGIN', '[wildcard]', ...wildcard,
-    '[regexp]', ...regexp, '#END'].join('\r\n');
 }

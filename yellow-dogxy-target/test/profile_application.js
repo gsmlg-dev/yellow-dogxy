@@ -47,7 +47,10 @@ describe('Profile application', function() {
     expect(next.queryTempRule('example.org')).to.equal('direct');
     const applied = proxy.applyProfile.lastCall.args[0];
     expect(applied.defaultProfileName).to.equal('proxy');
-    expect(applied.rules[0].condition.pattern).to.equal('*.example.org');
+    expect(applied.rules[0].condition).to.eql({
+      conditionType: 'DomainSuffixCondition',
+      pattern: 'example.org'
+    });
     await session.remove();
     const restarted = start();
     await restarted.ready;
@@ -94,5 +97,18 @@ describe('Profile application', function() {
     const next = start();
     await next.ready;
     expect(next.queryTempRule('example.org')).to.equal('proxy');
+  });
+
+  it('creates an IpCondition temporary rule when given an IP literal', async function() {
+    const options = start();
+    await options.ready;
+    await options.addTempRule('192.168.1.50', 'proxy');
+    expect(options.queryTempRule('192.168.1.50')).to.equal('proxy');
+    const applied = proxy.applyProfile.lastCall.args[0];
+    expect(applied.rules[0].condition).to.eql({
+      conditionType: 'IpCondition',
+      ip: '192.168.1.50',
+      prefixLength: 32
+    });
   });
 });

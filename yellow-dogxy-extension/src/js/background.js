@@ -81,7 +81,18 @@ const actionForUrl = url => options.ready.then(function() {
   let details = '';
   let direct = false;
   let attached = false;
-  const condition2Str = condition => condition.pattern || YellowDogxyPac.Conditions.str(condition);
+  const condition2Str = condition => {
+    if (condition.conditionType === 'LocalCondition') {
+      return chrome.i18n.getMessage('condition_LocalCondition') || 'Localhost';
+    }
+    if (condition.conditionType === 'PrivateNetworkCondition') {
+      return chrome.i18n.getMessage('condition_PrivateNetworkCondition') || 'Private network';
+    }
+    if (condition.conditionType === 'DomainSuffixCondition') {
+      return '*.' + condition.pattern;
+    }
+    return condition.pattern || YellowDogxyPac.Conditions.str(condition);
+  };
   for (var result of Array.from(results)) {
     var condition;
     if (Array.isArray(result)) {

@@ -2,10 +2,10 @@ import {ArrowLeft, ArrowLeftRight, Check, ChevronDown, CircleHelp, Clock3, FileC
   Import, Keyboard, ListFilter, Monitor, Plus, Settings, Shuffle, TriangleAlert, Waypoints} from 'lucide';
 import {el, fragment, icon, iconButton, select} from '../shared/controls';
 import {displayName, locale, setLocale, t, watchTheme} from '../shared/i18n';
-import {patternError} from '../shared/condition';
+import {isIpLiteral, patternError} from '../shared/condition';
 import {menuKey} from './keyboard';
-import {conditionPattern, conditionTypes, customProfiles, externalNameError, failedDomains,
-  profileTarget, resultProfiles, selectedResult, temporaryTargets} from './model';
+import {buildCondition, conditionPattern, conditionTypes, customProfiles, defaultConditionType, externalNameError,
+  failedDomains, profileTarget, resultProfiles, selectedResult, temporaryTargets} from './model';
 import type {MenuProfile, PageInfo, PopupState, RequestInfo} from './model';
 import {addRules, getPopup, openOptions, saveExternal, setDefault, setTemporary, switchProfile,
   watchRequests} from './service';
@@ -147,9 +147,10 @@ function actions(submit: HTMLButtonElement) {
 }
 
 function ruleForm() {
-  let type = conditionTypes[0];
+  let type: string = defaultConditionType(page.domain, page.hostname);
   const pattern = el('input', {className: 'input', dir: 'ltr', required: true, spellcheck: false,
-    value: conditionPattern(type, page.domain!)});
+    placeholder: type === 'IpCondition' ? '192.168.0.0/16' : 'example.com',
+    value: conditionPattern(type, page.domain!, page.hostname)});
   const issue = el('span', {className: 'form-error', role: 'status'});
   const submit = el('button', {type: 'submit', className: 'btn btn-primary'}, t('popup_addCondition'));
   const validate = () => {
@@ -170,7 +171,8 @@ function ruleForm() {
   const picker = select(t('options_conditionType'), type, conditionTypes.map(key => [key, t('condition_' + key)]),
     value => {
       type = value;
-      pattern.value = conditionPattern(type, page.domain!);
+      pattern.placeholder = type === 'IpCondition' ? '192.168.0.0/16' : 'example.com';
+      pattern.value = conditionPattern(type, page.domain!, page.hostname);
       help.textContent = t('condition_help_' + type);
       validate();
     });
@@ -181,7 +183,7 @@ function ruleForm() {
     result(t('options_resultProfile')), actions(submit));
   form.onsubmit = event => {
     event.preventDefault();
-    if (!submit.disabled) run(() => addRules([{conditionType: type, pattern: pattern.value}], target));
+    if (!submit.disabled) run(() => addRules([buildCondition(type, pattern.value)], target));
   };
   return form;
 }
@@ -244,8 +246,10 @@ function requestForm() {
   form.onsubmit = event => {
     event.preventDefault();
     if (!canAdd) return run(() => openOptions('#/general'));
-    const conditions = new FormData(form).getAll('domain').map(domain =>
-      ({conditionType: 'HostWildcardCondition', pattern: String(domain)}));
+    const conditions = new FormData(form).getAll('domain').map(raw => {
+      const value = String(raw);
+      return buildCondition(isIpLiteral(value) ? 'IpCondition' : 'DomainSuffixCondition', value);
+    });
     if (conditions.length) run(() => addRules(conditions, target));
   };
   return form;

@@ -12,15 +12,13 @@ export interface Condition {
   pattern?: string;
   ip?: string;
   prefixLength?: number;
-  days?: string;
-  startDay?: number;
-  endDay?: number;
-  startHour?: number;
-  endHour?: number;
-  minValue?: number;
-  maxValue?: number;
 }
 export type Rule = {condition: Condition; profileName: string; note?: string};
+export type BuiltinRule = {enabled: boolean; profileName: string};
+export type BuiltinRules = {
+  local?: BuiltinRule;
+  privateNetwork?: BuiltinRule;
+};
 export interface Profile extends Partial<Record<ProxyKey, Endpoint>> {
   name: string;
   profileType: string;
@@ -34,6 +32,7 @@ export interface Profile extends Partial<Record<ProxyKey, Endpoint>> {
   defaultProfileName?: string;
   matchProfileName?: string;
   rules?: Rule[];
+  builtinRules?: BuiltinRules;
   pacUrl?: string;
   pacScript?: string;
   sourceUrl?: string;

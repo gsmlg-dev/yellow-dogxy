@@ -20,8 +20,36 @@ class AST_Raw extends U2.AST_SymbolRef {
   }
 }
 
+const BUILTIN_RULE_SPECS = [
+  ['local', 'LocalCondition'],
+  ['privateNetwork', 'PrivateNetworkCondition']
+];
+
+function builtinRulesList(profile) {
+  const builtin = profile.builtinRules;
+  if (!builtin) { return []; }
+  const result = [];
+  for (const [key, conditionType] of BUILTIN_RULE_SPECS) {
+    const entry = builtin[key];
+    if (entry?.enabled && entry.profileName) {
+      result.push({
+        condition: {conditionType},
+        profileName: entry.profileName,
+        builtin: key
+      });
+    }
+  }
+  return result;
+}
+
 module.exports = (exports = {
   ProfileCycleError,
+  defaultBuiltinRules() {
+    return {
+      local: {enabled: true, profileName: 'direct'},
+      privateNetwork: {enabled: true, profileName: 'direct'}
+    };
+  },
   builtinProfiles: {
     '+direct': {
       name: 'direct',
@@ -510,28 +538,47 @@ function FindProxyForURL(url, host) {
       inclusive: true,
       create(profile) {
         if (profile.defaultProfileName == null) { profile.defaultProfileName = 'direct'; }
+        if (profile.profileType === 'SwitchProfile' && profile.builtinRules == null) {
+          profile.builtinRules = exports.defaultBuiltinRules();
+        }
         return profile.rules != null ? profile.rules : (profile.rules = []);
       },
       directReferenceSet(profile) {
         const refs = {};
         refs[exports.nameAsKey(profile.defaultProfileName)] =
           profile.defaultProfileName;
-        for (var rule of Array.from(profile.rules)) {
+        for (var rule of Array.from(profile.rules || [])) {
           refs[exports.nameAsKey(rule.profileName)] = rule.profileName;
+        }
+        for (var builtin of builtinRulesList(profile)) {
+          refs[exports.nameAsKey(builtin.profileName)] = builtin.profileName;
         }
         return refs;
       },
-      analyze(profile) { return profile.rules; },
+      analyze(profile) {
+        const rules = profile.rules || [];
+        const builtins = builtinRulesList(profile);
+        return builtins.length ? rules.concat(builtins) : rules;
+      },
       replaceRef(profile, fromName, toName) {
         let changed = false;
         if (profile.defaultProfileName === fromName) {
           profile.defaultProfileName = toName;
           changed = true;
         }
-        for (var rule of Array.from(profile.rules)) {
+        for (var rule of Array.from(profile.rules || [])) {
           if (rule.profileName === fromName) {
             rule.profileName = toName;
             changed = true;
+          }
+        }
+        if (profile.builtinRules) {
+          for (const [key] of BUILTIN_RULE_SPECS) {
+            const entry = profile.builtinRules[key];
+            if (entry && entry.profileName === fromName) {
+              entry.profileName = toName;
+              changed = true;
+            }
           }
         }
         return changed;

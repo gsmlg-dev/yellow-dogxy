@@ -1,4 +1,7 @@
-import type {Profile} from '../options/model';
+import type {Condition, Profile} from '../options/model';
+import {conditionTypes, isIpLiteral, normalizeDomain, parseIpCidr} from '../shared/condition';
+
+export {conditionTypes};
 
 export interface MenuProfile extends Profile {
   desc?: string;
@@ -18,6 +21,7 @@ export interface PopupState {
 }
 
 export interface PageInfo {
+  hostname?: string;
   domain?: string;
   tempRuleProfileName?: string;
   errorCount?: number;
@@ -66,22 +70,30 @@ export function temporaryTargets(choices: MenuProfile[], active: string, overrid
   return override || choices.length < 2 ? choices : choices.filter(p => p.name !== active);
 }
 
-export const conditionTypes = ['HostWildcardCondition', 'HostRegexCondition', 'UrlWildcardCondition',
-  'UrlRegexCondition', 'KeywordCondition'];
+export function defaultConditionType(domain = '', hostname = domain) {
+  return isIpLiteral(hostname || domain) ? 'IpCondition' : 'DomainSuffixCondition';
+}
 
-export function conditionPattern(type: string, domain: string) {
-  const ipv6 = domain.includes(':');
-  const ip = ipv6 || /^\d+(?:\.\d+){3}$/.test(domain);
-  const host = ipv6 && !domain.startsWith('[') ? '[' + domain + ']' : domain;
-  const literal = host.replace(/[.*+?^$()|[\]{}\\]/g, '\\$&');
-  const wildcard = ip ? host : '*.' + host;
-  switch (type) {
-    case 'HostRegexCondition': return (ip ? '^' : '(^|\\.)') + literal + '$';
-    case 'UrlWildcardCondition': return '*://' + wildcard + '/*';
-    case 'UrlRegexCondition': return '://' + (ip ? '' : '([^/.]+\\.)*') + literal + '(:\\d+)?/';
-    case 'KeywordCondition': return host;
-    default: return wildcard;
+export function conditionPattern(type: string, domain: string, hostname = domain) {
+  if (type === 'IpCondition') {
+    const parsed = parseIpCidr(hostname || domain);
+    return parsed ? `${parsed.ip}/${parsed.prefixLength}` : '';
   }
+  if (type === 'DomainCondition') {
+    return normalizeDomain(hostname || domain, true);
+  }
+  return normalizeDomain(domain, true);
+}
+
+export function buildCondition(type: string, value: string): Condition {
+  if (type === 'IpCondition') {
+    const parsed = parseIpCidr(value)!;
+    return {conditionType: 'IpCondition', ip: parsed.ip, prefixLength: parsed.prefixLength};
+  }
+  if (type === 'DomainCondition') {
+    return {conditionType: 'DomainCondition', pattern: normalizeDomain(value, false)};
+  }
+  return {conditionType: 'DomainSuffixCondition', pattern: normalizeDomain(value, true)};
 }
 
 export function externalNameError(state: PopupState, name: string) {

@@ -1,7 +1,7 @@
 const {expect} = require('chai');
 const {
-  conditionPattern, customProfiles, resultProfiles, selectedResult, temporaryTargets,
-  externalNameError, failedDomains, profileTarget
+  buildCondition, conditionPattern, conditionTypes, customProfiles, defaultConditionType,
+  resultProfiles, selectedResult, temporaryTargets, externalNameError, failedDomains, profileTarget
 } = require('../src/popup/model.ts');
 const {patternError} = require('../src/shared/condition.ts');
 const {openOptions, switchProfile, setTemporary, setDefault, addRules, saveExternal,
@@ -54,21 +54,25 @@ describe('Popup menu and rule forms', function() {
     expect(profileTarget(alias, state)).to.equal(alias);
   });
 
-  it('suggests host, URL and keyword rules for domains and IP literals', function() {
-    const pattern = (type, domain = 'example.org') => conditionPattern(type, domain);
-    expect(pattern('HostWildcardCondition')).to.equal('*.example.org');
-    expect(pattern('KeywordCondition')).to.equal('example.org');
-    expect(pattern('UrlWildcardCondition')).to.equal('*://*.example.org/*');
-    const host = new RegExp(pattern('HostRegexCondition'));
-    expect(host.test('www.example.org')).to.equal(true);
-    expect(host.test('notexample.org')).to.equal(false);
-    expect(host.test('exampleXorg')).to.equal(false);
-    expect(pattern('HostWildcardCondition', '127.0.0.1')).to.equal('127.0.0.1');
-    expect(pattern('HostWildcardCondition', '::1')).to.equal('[::1]');
-    for (const ip of ['::1', '[::1]']) {
-      expect(new RegExp(pattern('UrlRegexCondition', ip)).test('http://[::1]:8080/test')).to.equal(true);
-    }
-    expect(pattern('UrlWildcardCondition', '192.0.2.1')).to.equal('*://192.0.2.1/*');
+  it('suggests domain suffix, exact domain, and IP CIDR rules for domains and IP literals', function() {
+    expect(conditionTypes).to.deep.equal(['DomainSuffixCondition', 'DomainCondition', 'IpCondition']);
+    expect(defaultConditionType('github.com', 'docs.github.com')).to.equal('DomainSuffixCondition');
+    expect(defaultConditionType('127.0.0.1', '127.0.0.1')).to.equal('IpCondition');
+    expect(defaultConditionType('::1', '::1')).to.equal('IpCondition');
+    expect(conditionPattern('DomainSuffixCondition', 'github.com', 'docs.github.com')).to.equal('github.com');
+    expect(conditionPattern('DomainCondition', 'github.com', 'docs.github.com')).to.equal('docs.github.com');
+    expect(conditionPattern('IpCondition', 'github.com', 'docs.github.com')).to.equal('');
+    expect(conditionPattern('IpCondition', '127.0.0.1', '127.0.0.1')).to.equal('127.0.0.1/32');
+    expect(conditionPattern('IpCondition', '::1', '::1')).to.equal('::1/128');
+    expect(buildCondition('DomainSuffixCondition', '*.OpenAI.com')).to.deep.equal({
+      conditionType: 'DomainSuffixCondition', pattern: 'openai.com'
+    });
+    expect(buildCondition('DomainCondition', 'Docs.GitHub.com')).to.deep.equal({
+      conditionType: 'DomainCondition', pattern: 'docs.github.com'
+    });
+    expect(buildCondition('IpCondition', '192.168.0.0/16')).to.deep.equal({
+      conditionType: 'IpCondition', ip: '192.168.0.0', prefixLength: 16
+    });
   });
 
   it('keeps only failed domains and orders them by current error count', function() {
@@ -77,12 +81,16 @@ describe('Popup menu and rule forms', function() {
     expect(failedDomains({})).to.deep.equal([]);
   });
 
-  it('validates patterns without treating wildcards and keywords as regular expressions', function() {
-    expect(patternError('HostWildcardCondition', '  ')).to.equal('ui_missingPattern');
-    expect(patternError('HostWildcardCondition', '*.example.org')).to.equal('');
-    expect(patternError('KeywordCondition', '[')).to.equal('');
-    expect(patternError('HostRegexCondition', '[')).to.equal('ui_invalidRegex');
-    expect(patternError('UrlRegexCondition', '(')).to.equal('ui_invalidRegex');
+  it('validates domain, suffix, and IP CIDR patterns', function() {
+    expect(patternError('DomainSuffixCondition', '  ')).to.equal('ui_missingPattern');
+    expect(patternError('DomainSuffixCondition', 'example.org')).to.equal('');
+    expect(patternError('DomainSuffixCondition', '*.example.org')).to.equal('');
+    expect(patternError('DomainCondition', '*.example.org')).to.equal('ui_invalidDomain');
+    expect(patternError('DomainCondition', 'docs.example.org')).to.equal('');
+    expect(patternError('IpCondition', '10.0.0.0/8')).to.equal('');
+    expect(patternError('IpCondition', 'fe80::/10')).to.equal('');
+    expect(patternError('IpCondition', '10.0.0.1/33')).to.equal('ui_invalidIp');
+    expect(patternError('UrlRegexCondition', '.*')).to.equal('ui_unsupportedCondition');
   });
 
   it('rejects empty, hidden and conflicting names when importing external settings', function() {
@@ -161,7 +169,7 @@ describe('Popup browser integration', function() {
   });
 
   it('uses the worker refresh preference and remembers a result only after a successful rule change', async function() {
-    const conditions = [{conditionType: 'HostWildcardCondition', pattern: '*.example.org'}];
+    const conditions = [{conditionType: 'DomainSuffixCondition', pattern: 'example.org'}];
     await switchProfile('office');
     await addRules(conditions, 'office');
     expect(calls).to.deep.equal([

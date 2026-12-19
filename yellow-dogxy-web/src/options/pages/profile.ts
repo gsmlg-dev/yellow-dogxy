@@ -4,7 +4,7 @@ import {button, confirmAction, dialog, el, fragment, icon, iconButton, primary} 
 import {attachedName, byName, fileStem, nameError, PacGenerator, profileKey, profilePath, Profiles,
   profileTypes, removeProfile} from '../model';
 import type {Profile, SwitchProfile} from '../model';
-import {basicTypes, fallbackOwner, legacyRules, switchText} from '../rules';
+import {switchText} from '../rules';
 import {call, download} from '../services/background';
 import {t} from '../services/i18n';
 import {fixedPage} from './fixed';
@@ -93,14 +93,8 @@ function exportRules(profile: SwitchProfile) {
   return run(async () => {
     flush();
     const options = store.draft;
-    const legacy = options['-exportLegacyRuleList'] && !options['-showConditionTypes'] &&
-      profile.rules.every(rule => basicTypes.includes(rule.condition.conditionType));
     const name = fileStem(profile.name);
-    if (legacy) {
-      await download(legacyRules(profile, fallbackOwner(options, profile).defaultProfileName!), 'SwitchyRules_' + name + '.ssrl');
-    } else {
-      await download(switchText(options, profile, false), 'YellowDogxyRules_' + name + '.sorl');
-    }
+    await download(switchText(options, profile, false), 'YellowDogxyRules_' + name + '.sorl');
   });
 }
 

@@ -20,7 +20,7 @@ function newView() {
   return {
     advanced: false, textMode: false, bypassInput: '', bypassText: '',
     source: null as null | {initial: string; text: string; error?: string},
-    showNotes: false, showAdvancedTypes: false, page: 0, mobileNav: false
+    showNotes: false, page: 0, mobileNav: false
   };
 }
 
@@ -176,7 +176,6 @@ function resetView() {
     view.page = previous.page;
     requestAnimationFrame(() => window.scrollTo(0, scroll));
     view.advanced ||= previous.advanced;
-    view.showAdvancedTypes = previous.showAdvancedTypes;
     if (source && current()?.profileType === 'SwitchProfile') toggleSource();
   }
 }
