@@ -107,7 +107,7 @@ class ChromeOptions extends YellowDogxyTarget.Options {
     }
   }
   clearBadge() {
-    if (this.externalApi.disabled) { return; }
+    if (this.externalApi?.disabled) { return; }
     if (this._badgeTitle) {
       this.currentProfileChanged('clearBadge');
     }
@@ -283,7 +283,7 @@ class ChromeOptions extends YellowDogxyTarget.Options {
   upgrade(options, changes) {
     return super.upgrade(options).catch(err => {
       if (options?.['schemaVersion']) { return Promise.reject(err); }
-      let getOldOptions = this.switchySharp ?
+      let getOldOptions = process.env.BUILD !== 'release' && this.switchySharp ?
         this.switchySharp.getOptions().timeout(1000)
       :
         Promise.reject();

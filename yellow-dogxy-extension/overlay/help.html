@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Proxy setup and rules · YellowDogxy</title>
+  <style>
+    body { font: 17px/1.62 system-ui, sans-serif; max-width: 46rem; margin: auto; padding: 2rem 6vw 4rem; }
+    header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #8886; padding-block: .8rem; }
+    header b { letter-spacing: -.03em; border-inline-start: 6px solid #ffc53e; padding-inline-start: .6rem; }
+    a { color: inherit; text-underline-offset: .2em; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.55rem); line-height: 1.17; margin: 2rem 0 .7rem; letter-spacing: -.035em; }
+    h2 { font-size: 1.18rem; margin: 1.75rem 0 .25rem; }
+    p { margin: .35rem 0 1rem; }
+    pre { padding: 1rem; border-radius: .55rem; background: #8882; font-size: .94rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    section { margin-top: 3.25rem; border-top: 1px solid #8886; }
+    small { font-size: .89rem; }
+  </style>
+</head>
+<body>
+  <header id="en"><b>YellowDogxy</b><a href="#zh" lang="zh-CN">简体中文</a></header>
+  <main>
+    <h1>Proxy setup and rules</h1>
+    <small>Chrome edition · Quick answers</small>
+    <h2>Where do I get a proxy?</h2>
+    <p>Use a server you operate or details from an administrator or a trusted provider. YellowDogxy does not supply a proxy or VPN service. The example host <code>proxy.example.com</code> is only a placeholder.</p>
+    <h2>How do I start?</h2>
+    <p>Choose a fixed profile, enter the protocol, server and port, then save. Choose the profile in the toolbar to use it. Select Direct to bypass proxies or System Proxy to return control to your browser and operating system.</p>
+    <h2 id="rules">How do switch rules work?</h2>
+    <p>Chrome checks your custom rules top to bottom, then the built-in Localhost and Private network rules (direct by default), and finally the default profile. Rules match exact domains, domains &amp; subdomains, or IP / CIDR ranges without a scheme or path. These example rules use a profile named <code>proxy</code>.</p>
+    <pre>[YellowDogxy Conditions]
+@with result
+
+Domain: internal.example.com +direct
+Suffix: example.com +proxy
+Ip: 192.168.0.0/16 +direct
+
+* +direct</pre>
+    <p>The exact internal host and LAN range go directly. Other matching hosts use the named proxy. The last line gives the default for unmatched sites. Use the table to edit rules or the Source tab to edit their text. Choose only trusted rule lists and PAC scripts.</p>
+    <h2>How can I move my settings?</h2>
+    <p>When upgrading from 3.0.0, export a backup first. Switch profiles convert ordinary host names, leading <code>*.</code> wildcards and IP ranges. The conversion skips URL patterns, regular expressions, complex wildcards and disabled rules. Review your routing after the update.</p>
+    <p>Export a backup in Import &amp; export before changing installations. Restore it in the new installation. Restoration replaces the local configuration, so back up the destination first. Keep backups private because they can contain passwords.</p>
+    <p>For problems, see <a href="https://github.com/gsmlg-dev/yellow-dogxy/issues" rel="noreferrer">project issues</a>. Review the <a href="privacy.html">privacy policy</a> before sharing any details.</p>
+    <section id="zh" lang="zh-CN">
+      <h1>代理设置和规则</h1>
+      <h2>代理从哪里获取？</h2>
+      <p>使用自己管理的服务器，或向管理员、可信服务商获取代理信息。YellowDogxy 不提供代理或 VPN 服务。<code>proxy.example.com</code> 仅用作示例。</p>
+      <h2>怎样开始使用？</h2>
+      <p>在固定代理情景模式中填写协议、地址和端口，保存后从工具栏选择该模式。选择直接连接可绕过代理，选择系统代理可交还给浏览器和操作系统管理。</p>
+      <h2>切换规则如何匹配？</h2>
+      <p>匹配按自上而下顺序执行：先检查自定义规则，再检查内置的本机和内网规则（默认直连），最后使用默认情景模式。规则支持精确域名、域名及子域名与 IP / CIDR，均不带协议和路径。<a href="#rules">上方示例</a>让指定的内部主机和内网网段直连，其余匹配的主机使用名为 <code>proxy</code> 的代理，最后一行将其他网站设为直连。可以在规则表格或源码中编辑，请只使用可信的规则列表和 PAC 脚本。</p>
+      <h2>如何迁移设置？</h2>
+      <p>从 3.0.0 升级前请先导出备份。自动切换规则会转换普通主机名、以 <code>*.</code> 开头的域名和 IP 网段，跳过 URL 匹配、正则表达式、复杂通配符和已禁用的规则。升级后请核对代理分流结果。</p>
+      <p>在原扩展的导入导出页备份设置，然后在新扩展中恢复。恢复会覆盖目标配置，请先备份。备份可能包含密码，请妥善保管。分享信息前请查阅<a href="privacy.html#zh">隐私政策</a>。</p>
+      <a href="#en" lang="en">English</a>
+    </section>
+  </main>
+</body>
+</html>

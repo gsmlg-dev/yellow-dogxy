@@ -188,7 +188,7 @@ let state = null;
 let sync = null;
 let storage = null;
 
-const migrateLegacyLocalStorage = () => new Promise(function(resolve) {
+const migration = process.env.BUILD === 'release' ? Promise.resolve() : new Promise(function(resolve) {
   let settled = false;
   let onMigrate = null;
   const finish = function() {
@@ -237,7 +237,7 @@ const migrateLegacyLocalStorage = () => new Promise(function(resolve) {
   });
 });
 
-const startup = migrateLegacyLocalStorage().then(function() {
+const startup = migration.then(function() {
   storage = new YellowDogxyTargetCurrent.Storage('local');
   state = new YellowDogxyTargetCurrent.PrefixedStorage(storage, 'yellowdogxy.local.');
   return state.set({proxyImplFeatures: proxyImpl.features}).then(() => state.get({'syncOptions': ''}));
@@ -252,12 +252,14 @@ const startup = migrateLegacyLocalStorage().then(function() {
   const session = chrome.storage.session ? new YellowDogxyTargetCurrent.Storage('session') : null;
   options = new YellowDogxyTargetCurrent.Options(null, storage, state, Log, sync,
     proxyImpl, session);
-  options.externalApi = new YellowDogxyTargetCurrent.ExternalApi(options);
-  options.externalApi.listen();
+  if (process.env.BUILD !== 'release') {
+    options.externalApi = new YellowDogxyTargetCurrent.ExternalApi(options);
+    options.externalApi.listen();
 
-  if (chrome.runtime.id !== YellowDogxyTargetCurrent.SwitchySharp.extId) {
-    options.switchySharp = new YellowDogxyTargetCurrent.SwitchySharp();
-    options.switchySharp.monitor();
+    if (chrome.runtime.id !== YellowDogxyTargetCurrent.SwitchySharp.extId) {
+      options.switchySharp = new YellowDogxyTargetCurrent.SwitchySharp();
+      options.switchySharp.monitor();
+    }
   }
 
   const tabs = new YellowDogxyTargetCurrent.ChromeTabs(actionForUrl);
@@ -302,7 +304,7 @@ const startup = migrateLegacyLocalStorage().then(function() {
   let timeout = null;
 
   proxyImpl.watchProxyChange(function(details) {
-    if (options.externalApi.disabled) { return; }
+    if (options.externalApi?.disabled) { return; }
     if (!details) { return; }
     // A successful local switch supersedes any delayed external change.
     if (timeout != null) { clearTimeout(timeout); }

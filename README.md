@@ -13,8 +13,12 @@ bun run build
 bun run release
 ```
 
-`bun run build` writes the unpacked extension to `yellow-dogxy-extension/build/`.
-`bun run release` writes `yellow-dogxy-extension/release.zip`.
+`bun run build` writes the unpacked development extension to `yellow-dogxy-extension/build/`.
+It keeps the development key and legacy migration tools.
+
+`bun run release` rebuilds that directory for the Chrome Web Store, checks the permissions
+and bundled pages, then writes `yellow-dogxy-extension/release.zip` using the system `zip` command.
+Run `bun run build` again before reloading a development installation.
 
 ## License
 

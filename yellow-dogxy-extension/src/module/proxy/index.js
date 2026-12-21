@@ -1,8 +1,9 @@
-const ListenerProxyImpl = require('./proxy_impl_listener');
 const SettingsProxyImpl = require('./proxy_impl_settings');
-const ScriptProxyImpl = require('./proxy_impl_script');
 
-exports.proxyImpls = [ListenerProxyImpl, ScriptProxyImpl, SettingsProxyImpl];
+exports.proxyImpls = [SettingsProxyImpl];
+if (process.env.BUILD !== 'release') {
+  exports.proxyImpls.unshift(require('./proxy_impl_listener'), require('./proxy_impl_script'));
+}
 exports.getProxyImpl = function(log) {
   for (var Impl of Array.from(exports.proxyImpls)) {
     if (Impl.isSupported()) {

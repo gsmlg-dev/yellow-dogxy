@@ -74,6 +74,7 @@ function writeLocale(buildLocales, code, messages) {
 
 const root = path.join(__dirname, '..');
 const localesRoot = path.join(root, '../yellow-dogxy-locales');
+const fallback = convert(path.join(localesRoot, 'en_US/LC_MESSAGES/yellow-dogxy-web.po'));
 const buildLocales = path.join(root, 'build/_locales');
 
 fs.writeFileSync(path.join(root, 'build/locales.json'), JSON.stringify(Object.values(localeMap).filter(Boolean)));
@@ -86,6 +87,10 @@ for (const dir of fs.readdirSync(localesRoot)) {
   if (!code) continue;
   const poFile = path.join(localesRoot, dir, 'LC_MESSAGES/yellow-dogxy-web.po');
   const messages = convert(poFile);
+  for (const key of ['manifest_app_name', 'manifest_app_description', 'manifest_icon_default_title']) {
+    if (!messages[key]?.message.trim()) messages[key] = fallback[key];
+  }
+  messages.options_profileEditSourceHelpUrl = {message: 'help.html#rules'};
   writeLocale(buildLocales, code, messages);
   if (code === 'zh_CN') writeLocale(buildLocales, 'zh', messages);
 }

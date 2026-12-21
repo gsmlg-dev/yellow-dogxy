@@ -28,15 +28,21 @@ function workspacePlugin() {
 }
 
 export async function bundle({entry, outfile, format, splitting = false}) {
+  const release = process.env.BUILD === 'release';
   const result = await Bun.build({
     entrypoints: [entry],
     target: 'browser',
+    define: {
+      'process.env.BUILD': JSON.stringify(process.env.BUILD || 'development'),
+      UglifyJS_NoUnsafeEval: 'true'
+    },
+    minifySyntax: release,
     format,
     splitting,
     ...(splitting && {
       outdir: path.dirname(outfile),
       naming: {entry: path.basename(outfile), chunk: 'chunks/[hash].[ext]'},
-      minify: process.env.BUILD === 'release'
+      minify: release
     }),
     sourcemap: 'none',
     packages: 'bundle',

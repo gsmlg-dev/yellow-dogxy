@@ -3,13 +3,16 @@ module.exports = {
   PrefixedStorage: require('./prefixed_storage'),
   Options: require('./options'),
   ChromeTabs: require('./tabs'),
-  SwitchySharp: require('./switchysharp'),
-  ExternalApi: require('./external_api'),
   WebRequestMonitor: require('./web_request_monitor'),
   Inspect: require('./inspect'),
   Url: require('url'),
   proxy: require('./proxy')
 };
+
+if (process.env.BUILD !== 'release') {
+  module.exports.SwitchySharp = require('./switchysharp');
+  module.exports.ExternalApi = require('./external_api');
+}
 
 const object = require('yellow-dogxy-target');
 for (var name in object) {

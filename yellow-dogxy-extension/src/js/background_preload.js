@@ -1,17 +1,10 @@
 self.UglifyJS_NoUnsafeEval = true;
 
-if (chrome.contextMenus != null) {
-  chrome.contextMenus.onClicked.addListener(function(info) {
-    switch (info.menuItemId) {
-      case 'reportIssues':
-        self.YellowDogxyDebug?.reportIssue?.();
-        break;
-      case 'popupErrorLog':
-        self.YellowDogxyDebug?.downloadLog?.();
-        break;
-    }
-  });
+if (process.env.BUILD !== 'release') {
+  require('./debug');
+}
 
+if (chrome.contextMenus != null) {
   const createMenu = props => chrome.contextMenus.create(props, function() {
     chrome.runtime.lastError;
   });
@@ -26,15 +19,20 @@ if (chrome.contextMenus != null) {
     });
   }
 
-  createMenu({
-    id: 'reportIssues',
-    title: chrome.i18n.getMessage('popup_reportIssues'),
-    contexts: ['action']
-  });
-
-  createMenu({
-    id: 'popupErrorLog',
-    title: chrome.i18n.getMessage('popup_errorLog'),
-    contexts: ['action']
-  });
+  if (process.env.BUILD !== 'release') {
+    chrome.contextMenus.onClicked.addListener(function(info) {
+      if (info.menuItemId === 'reportIssues') self.YellowDogxyDebug.reportIssue();
+      if (info.menuItemId === 'popupErrorLog') self.YellowDogxyDebug.downloadLog();
+    });
+    createMenu({
+      id: 'reportIssues',
+      title: chrome.i18n.getMessage('popup_reportIssues'),
+      contexts: ['action']
+    });
+    createMenu({
+      id: 'popupErrorLog',
+      title: chrome.i18n.getMessage('popup_errorLog'),
+      contexts: ['action']
+    });
+  }
 }
