@@ -161,6 +161,21 @@ describe('GitHub Release ZIP', function() {
     }
   });
 
+  it('accepts only the independently verified pre-automation v3.0.2 release', function() {
+    const commit = '94a2ebacd3122f5942d9fde6dcbeda0fdbc833bb';
+    const original = '12a3c1c78fd56ab8568b69457e71d1e77cb9718ae33edca030f3eaecf4a5a787';
+    const zip = {...asset, id: 926412505, name: 'yellow-dogxy-3.0.2.zip', digest: 'sha256:' + original};
+    const legacy = {...release, id: 494157422, target_commitish: 'main', tag_name: 'v3.0.2', assets: [zip]};
+    const check = (info, sha) => releaseDigest(info, '3.0.2', 'chore(release): v3.0.2', sha);
+    expect(check(legacy, commit)).to.equal(original);
+    expect(() => check(legacy, '0'.repeat(40))).to.throw();
+    for (const change of [{id: 1}, {target_commitish: 'topic'}, {assets: [{...zip, id: 2}]},
+      {assets: [{...zip, digest: 'sha256:' + digest}]}, {assets: [{...zip, uploader: {}}]}]) {
+      expect(() => check({...legacy, ...change}, commit)).to.throw();
+    }
+    expect(() => releaseDigest(release, version, 'chore(release): v' + version, commit)).to.throw();
+  });
+
   it('rejects corrupt, development and mismatched packages', function() {
     for (const manifest of [{manifest_version: 3, version: '3.0.1'}, {manifest_version: 2, version},
       {manifest_version: 3, version, key: 'dev'}]) {
@@ -180,7 +195,7 @@ describe('GitHub Release ZIP', function() {
             if (!ancestor) throw new Error('not on main');
             return '';
           }
-          if (args.includes('--format=%B')) return message;
+          if (args.includes('--format=%H%n%B')) return 'a'.repeat(40) + '\n' + message;
           return JSON.stringify({version: args[1].startsWith('refs/tags/') ? tagVersion : mainVersion});
         }
         expect(program).to.equal('gh');

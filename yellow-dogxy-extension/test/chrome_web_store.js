@@ -41,7 +41,7 @@ describe('Chrome Web Store v2', function() {
       if (!reply) throw new Error('unexpected request');
       return {ok: !reply.error, status: reply.error ? 403 : 200, json: async () => ({name, itemId, ...reply})};
     };
-    return submit({...env, ...overrides}, bytes, request, async () => {});
+    return submit({...env, ...overrides}, bytes, {request, sleep: async () => {}, target: sha256(name)});
   }
 
   async function fails(replies, pattern, overrides) {
@@ -78,6 +78,13 @@ describe('Chrome Web Store v2', function() {
         if (value) expect(error.message).not.to.contain(value);
         expect(calls).to.have.length(0);
       }
+    }
+  });
+
+  it('rejects a different well-formed publisher or item before contacting the store', async function() {
+    for (const change of [{CWS_EXTENSION_ID: 'f'.repeat(32)}, {CWS_PUBLISHER_ID: publisherId.replace('0', 'a')}]) {
+      await fails([], /expected YellowDogxy item/, change);
+      expect(calls).to.have.length(0);
     }
   });
 

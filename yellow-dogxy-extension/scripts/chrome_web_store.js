@@ -4,6 +4,9 @@ const path = require('node:path');
 const {setTimeout: wait} = require('node:timers/promises');
 const {assetName, newerThan, publishTypes, sha256, validateInputs} = require('./release');
 
+// Bind the two Actions secrets to the reviewed YellowDogxy publisher/item pair.
+const yellowDogxyTarget = 'dc2a0571f607632ebbc5ecac6128a2cf4c73367b93efa3b9c858128bbc67e157';
+
 function versions(revision) {
   const channels = revision?.distributionChannels;
   assert(Array.isArray(channels) && channels.length, 'Missing store distribution version');
@@ -24,13 +27,14 @@ function checkReady(status, version) {
   return current;
 }
 
-async function submit(env, bytes, request = fetch, sleep = wait) {
+async function submit(env, bytes, {request = fetch, sleep = wait, target = yellowDogxyTarget} = {}) {
   validateInputs(env, true);
   const {VERSION, MODE, CWS_ACCESS_TOKEN, CWS_PUBLISHER_ID: publisherId, CWS_EXTENSION_ID: itemId} = env;
   assert(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(publisherId || ''),
     'Missing or invalid CWS_PUBLISHER_ID Actions secret');
   assert(/^[a-p]{32}$/.test(itemId || ''), 'Missing or invalid CWS_EXTENSION_ID Actions secret');
   const itemName = 'publishers/' + publisherId + '/items/' + itemId;
+  assert(sha256(itemName) === target, 'Store secrets do not identify the expected YellowDogxy item');
   assert(sha256(bytes) === env.ZIP_SHA256, 'Release ZIP SHA-256 changed before upload');
   assert(CWS_ACCESS_TOKEN, 'Missing short-lived Chrome Web Store access token');
 
@@ -61,6 +65,7 @@ async function submit(env, bytes, request = fetch, sleep = wait) {
   const baseline = checkReady(before, VERSION);
   assert(before.lastAsyncUploadState !== 'SUCCEEDED',
     'A recent async upload may have left a draft. Inspect it and wait for the status to clear.');
+  console.log('Store preflight passed. Published version(s) ' + baseline.join(', ') + '. Uploading v' + VERSION);
   const upload = await call('upload', bytes);
   let state = upload.uploadState;
   for (let i = 0; state === 'IN_PROGRESS' && i < 8; i++) {
@@ -79,6 +84,7 @@ async function submit(env, bytes, request = fetch, sleep = wait) {
     assert(after.lastAsyncUploadState === before.lastAsyncUploadState,
       'Async upload status changed during a synchronous upload. Inspect the draft.');
   }
+  console.log('Verified upload v' + VERSION + '. Submitting for review with ' + publishTypes[MODE]);
   const result = await call('publish', JSON.stringify({
     publishType: publishTypes[MODE], skipReview: false, blockOnWarnings: true
   }));

@@ -65,7 +65,7 @@ function verifyZip(file, version, expectedDigest) {
   return digest;
 }
 
-function releaseDigest(release, version, message) {
+function releaseDigest(release, version, message, commit) {
   const bot = 'github-actions[bot]';
   assert(release.tag_name === 'v' + version && release.draft === false && release.prerelease === false &&
     release.published_at && release.author?.login === bot, 'Expected a published Actions release for v' + version);
@@ -74,6 +74,14 @@ function releaseDigest(release, version, message) {
   assert(matches.length === 1 && asset.state === 'uploaded' && asset.uploader?.login === bot &&
     /^sha256:[a-f0-9]{64}$/.test(asset.digest), 'Missing or untrusted release asset ' + assetName(version));
   const digest = asset.digest.slice(7);
+  // The last release before the digest trailer. Its ZIP matched the artifact of run 51272599493.
+  if (version === '3.0.2') {
+    assert(commit === '94a2ebacd3122f5942d9fde6dcbeda0fdbc833bb' &&
+      release.id === 494157422 && release.target_commitish === 'main' && asset.id === 926412505 &&
+      digest === '12a3c1c78fd56ab8568b69457e71d1e77cb9718ae33edca030f3eaecf4a5a787',
+      'Expected the original v3.0.2 tag, Release and ZIP from main');
+    return digest;
+  }
   assert(message.trim() === 'chore(release): v' + version + '\n\nRelease-Ref: refs/heads/main\nRelease-ZIP-SHA256: ' + digest,
     'Release commit must record main and the original ZIP SHA-256');
   return digest;
@@ -91,9 +99,9 @@ function downloadRelease(version, file, run = (cmd, args) => execFileSync(cmd, a
     const manifest = JSON.parse(run('git', ['show', ref + ':' + manifestPath]));
     assert(manifest.version === version, ref + ' does not have manifest version ' + version);
   }
-  const message = run('git', ['show', '-s', '--format=%B', tag]);
+  const [commit, ...message] = run('git', ['show', '-s', '--format=%H%n%B', tag]).split('\n');
   const release = JSON.parse(run('gh', ['api', 'repos/' + repository + '/releases/tags/v' + version]));
-  const digest = releaseDigest(release, version, message);
+  const digest = releaseDigest(release, version, message.join('\n'), commit);
   run('gh', ['release', 'download', 'v' + version, '--repo', repository,
     '--pattern', assetName(version), '--output', file]);
   return verifyZip(file, version, digest);

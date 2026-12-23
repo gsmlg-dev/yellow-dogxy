@@ -1,6 +1,6 @@
 # Releasing YellowDogxy
 
-**Leave 3.0.1 alone.** It was submitted separately. Wait until its review is resolved and the dashboard has no pending submission, staged item or unrelated draft. These workflows reject 3.0.1 and earlier versions. Never use a real release as a test.
+These workflows reject 3.0.1 and earlier versions. Before starting, check that there is no pending submission, staged item or unrelated draft. Never use a real release as a test.
 
 ## Choose the operation
 
@@ -18,7 +18,7 @@ Both store modes use the same [Chrome Web Store workflow](../.github/workflows/c
 
 ## Configuration
 
-The [store script](../yellow-dogxy-extension/scripts/chrome_web_store.js) uses two Actions secrets. Check them against the same YellowDogxy listing in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole/). The linked account may manage several extensions. The script validates both formats before the first store request and checks the returned item on every response.
+The [store script](../yellow-dogxy-extension/scripts/chrome_web_store.js) uses two Actions secrets. Check them against the same YellowDogxy listing in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole/). The linked account may manage several extensions. Before the first store request the script validates both formats and compares the SHA-256 of `publishers/{publisherId}/items/{itemId}` (no newline) with the pinned YellowDogxy target. It checks the returned item on every response. A transfer to a different publisher requires verifying the new owner and reviewing this pin.
 
 | Actions secret | Current scope | Dashboard value |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ The [store script](../yellow-dogxy-extension/scripts/chrome_web_store.js) uses t
 
 Release passes [only these named secrets](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows) to the store workflow. Independent retries use the same secrets directly. Only the final store step receives the IDs. There are no fallback IDs, and `github-only` needs neither secret.
 
-The existing Google configuration is recorded here as supplied. No end-to-end authentication or submission has been verified.
+The workflows use the following existing Google configuration. Check the authentication and submission steps on each run to confirm access and the store result.
 
 | Setting | Existing value |
 | --- | --- |
@@ -44,7 +44,11 @@ Review repository rules before enabling releases. Allow the pinned actions and t
 
 1. Check the failed step, the GitHub Release and the Developer Dashboard. Keep the dashboard free of manual uploads or changes during a run. GitHub release writes and store jobs share a concurrency group. That lock cannot exclude another API client or a dashboard user.
 2. If the Release exists and no store submission or uncertain upload is outstanding, use **Actions → Chrome Web Store → Run workflow** on `main`. Enter the existing version and explicitly check `staged` or `publish`. This also works after a `github-only` release from `main`. It downloads the exact named Release asset without building, committing, tagging or creating a Release.
-3. A retry checks that the release tag is in current `main` history, both manifests still match, and the tagged release commit records `refs/heads/main` and the original SHA-256. It requires a published, non-prerelease GitHub Actions release, one matching bot-uploaded asset, the same GitHub asset digest and file hash, a valid ZIP and a matching root MV3 manifest. Older releases without this evidence, off-branch releases and superseded versions are ineligible. Never move the tag or replace the ZIP to bypass a check.
+3. A retry checks that the release tag is in current `main` history, both manifests still match, and the tagged release commit records `refs/heads/main` and the original SHA-256. It requires a published, non-prerelease GitHub Actions release, one matching bot-uploaded asset, the same GitHub asset digest and file hash, a valid ZIP and a matching root MV3 manifest. Off-branch releases and superseded versions are ineligible. Never move the tag or replace the ZIP to bypass a check.
+
+[v3.0.2](https://github.com/gsmlg-dev/yellow-dogxy/releases/tag/v3.0.2) predates the commit digest. Its ZIP was compared byte for byte with the artifact from [Release run 51272599493](https://github.com/gsmlg-dev/yellow-dogxy/actions/runs/51272599493). For this version alone, the script pins the tag commit, Release ID, main target, asset ID and SHA-256 in place of the commit metadata. All other checks still apply.
+
+To submit an existing verified release from the CLI, run `gh workflow run chrome-web-store.yml --ref main -f version=X.Y.Z -f mode=publish` in this repository, replacing `X.Y.Z` with the release version. This uploads the package and requests automatic publication after review. Use `mode=staged` for a manual launch.
 
 | Failure | Safe next action |
 | --- | --- |
