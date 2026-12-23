@@ -1,0 +1,94 @@
+name: Chrome Web Store
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      mode:
+        required: true
+        type: string
+    secrets:
+      CWS_PUBLISHER_ID:
+        required: true
+      CWS_EXTENSION_ID:
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing main GitHub Release version (X.Y.Z, without v)
+        required: true
+        type: string
+      mode:
+        description: Manual or automatic launch after review
+        required: true
+        type: choice
+        default: publish
+        options:
+          - staged
+          - publish
+
+permissions: {}
+
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Reject other repositories, branches and tags before granting OIDC
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch || "$GITHUB_REF" != refs/heads/main ||
+                "$GITHUB_REPOSITORY" != gsmlg-dev/yellow-dogxy ||
+                "$GITHUB_REPOSITORY_ID" != 950999001 || "$GITHUB_REPOSITORY_OWNER_ID" != 65638344 ]]; then
+            echo "::error::Run Chrome Web Store from gsmlg-dev/yellow-dogxy on main only."
+            exit 1
+          fi
+
+  submit:
+    needs: guard
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: yellow-dogxy-release
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ inputs.version }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      # Run the dispatch commit's code. Fetch the new tag and current main as data only.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify main, tag, GitHub Release and original ZIP
+        id: zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node yellow-dogxy-extension/scripts/release.js download
+
+      - name: Get a short-lived store token through Google Workload Identity Federation
+        id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: yellowdogxy-cws-publish
+          workload_identity_provider: projects/914117330272/locations/global/workloadIdentityPools/github-actions-cws/providers/github-actions
+          service_account: cws-publisher@yellowdogxy-cws-publish.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Check store status, upload, submit for review and verify the version
+        env:
+          ZIP_SHA256: ${{ steps.zip.outputs.sha256 }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CWS_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: node yellow-dogxy-extension/scripts/chrome_web_store.js

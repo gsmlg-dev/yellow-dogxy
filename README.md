@@ -20,6 +20,9 @@ It keeps the development key and legacy migration tools.
 and bundled pages, then writes `yellow-dogxy-extension/release.zip` using the system `zip` command.
 Run `bun run build` again before reloading a development installation.
 
+See the [release guide](docs/release.md) for GitHub Releases, Chrome Web Store review modes,
+required settings and retrying the original ZIP.
+
 ## License
 
 GPLv3. See [COPYING](COPYING).
