@@ -20,6 +20,17 @@ class AST_Raw extends U2.AST_SymbolRef {
   }
 }
 
+const DEFAULT_BYPASS_PATTERNS = [
+  ...Conditions.localHosts,
+  '192.168.0.0/16',
+  '172.16.0.0/12',
+  '10.0.0.0/8',
+  '169.254.0.0/16',
+  '198.18.0.0/15',
+  'fc00::/7',
+  'fe80::/10'
+];
+
 const BUILTIN_RULE_SPECS = [
   ['local', 'LocalCondition'],
   ['privateNetwork', 'PrivateNetworkCondition']
@@ -367,20 +378,9 @@ module.exports = (exports = {
     'FixedProfile': {
       includable: true,
       create(profile) {
-        return profile.bypassList != null ? profile.bypassList : (profile.bypassList = [
-          {
-            conditionType: 'BypassCondition',
-            pattern: '127.0.0.1'
-          },
-          {
-            conditionType: 'BypassCondition',
-            pattern: '[::1]'
-          },
-          {
-            conditionType: 'BypassCondition',
-            pattern: 'localhost'
-          }
-        ]);
+        profile.bypassList ??= DEFAULT_BYPASS_PATTERNS.map(pattern => ({
+          conditionType: 'BypassCondition', pattern
+        }));
       },
       match(profile, request) {
         if (profile.bypassList) {

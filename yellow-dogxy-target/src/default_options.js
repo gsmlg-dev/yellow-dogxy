@@ -1,3 +1,5 @@
+const {Profiles} = require('yellow-dogxy-pac');
+
 module.exports = () => ({
   schemaVersion: 3,
   "-enableQuickSwitch": false,
@@ -11,21 +13,7 @@ module.exports = () => ({
   "-showExternalProfile": true,
   "-downloadInterval": 1440,
 
-  "+proxy": {
-    bypassList: [
-      {
-        pattern: "127.0.0.1",
-        conditionType: "BypassCondition"
-      },
-      {
-        pattern: "::1",
-        conditionType: "BypassCondition"
-      },
-      {
-        pattern: "localhost",
-        conditionType: "BypassCondition"
-      }
-    ],
+  "+proxy": Profiles.create({
     profileType: "FixedProfile",
     name: "proxy",
     color: "#99ccee",
@@ -34,7 +22,7 @@ module.exports = () => ({
       scheme: "http",
       host: "proxy.example.com"
     }
-  },
+  }),
 
   "+auto switch": {
     profileType: "SwitchProfile",

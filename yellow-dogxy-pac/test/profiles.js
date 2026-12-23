@@ -153,6 +153,36 @@ describe('Profiles', function() {
     });
   });
   describe('FixedProfile', function() {
+    it('bypasses local, private, link-local and fake IP addresses by default', function() {
+      const proxy = Profiles.create('proxy', 'FixedProfile');
+      proxy.fallbackProxy = {scheme: 'http', host: 'proxy.example.com', port: 8080};
+      const route = host => Profiles.match(proxy, {scheme: 'http', host})[0];
+      for (const host of [
+        '127.0.0.1', '::1', 'localhost', '192.168.1.1', '172.16.0.1', '172.31.255.255', '10.1.2.3',
+        '169.254.0.1', '198.18.0.0', '198.19.255.255', 'fc00::1', 'fdff::1', 'fe80::1', 'febf::1'
+      ]) {
+        route(host).should.equal('DIRECT', host);
+      }
+      for (const host of [
+        'example.org', '192.168.example.org', '172.15.255.255', '172.32.0.0', '169.255.0.1',
+        '198.17.255.255', '198.20.0.0', 'fbff::1', 'fe00::1', 'fec0::1', '2001:db8::1'
+      ]) {
+        route(host).should.equal('PROXY proxy.example.com:8080', host);
+      }
+    });
+
+    it('keeps bypass entries independent and respects empty or custom lists', function() {
+      const first = Profiles.create('first', 'FixedProfile');
+      const second = Profiles.create('second', 'FixedProfile');
+      first.bypassList[0].pattern = 'changed';
+      second.bypassList[0].pattern.should.equal('127.0.0.1');
+      for (const patterns of [[], ['custom.test']]) {
+        const bypassList = patterns.map(pattern => ({conditionType: 'BypassCondition', pattern}));
+        const proxy = Profiles.create({profileType: 'FixedProfile', bypassList});
+        proxy.bypassList.map(entry => entry.pattern).should.eql(patterns);
+      }
+    });
+
     const profile = {
       profileType: 'FixedProfile',
       bypassList: [{

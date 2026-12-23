@@ -1,6 +1,26 @@
 const {expect} = require('chai');
 const {Profiles} = require('yellow-dogxy-pac');
+const {Options} = require('yellow-dogxy-target');
+const upgrade = require('../src/module/upgrade');
 const SettingsProxyImpl = require('../src/module/proxy/proxy_impl_settings');
+
+describe('Fixed profile bypass defaults', function() {
+  it('uses the same Chrome rules for the initial, new and legacy example profiles', function() {
+    const settings = Object.create(SettingsProxyImpl.prototype);
+    const options = Options.prototype.getDefaultOptions();
+    const proxy = options['+proxy'];
+    const created = Profiles.create('new', 'FixedProfile');
+    const legacy = upgrade({config: '{}'}, {upgrade_profile_auto: 'auto'});
+    expect(proxy.bypassList).to.eql(created.bypassList);
+    expect(legacy['+Example Profile'].bypassList).to.eql(created.bypassList);
+    const value = settings._fixedProfileConfig(proxy);
+    expect(value.rules.bypassList).to.eql([
+      '127.0.0.1', '[::1]', 'localhost', '192.168.0.0/16', '172.16.0.0/12', '10.0.0.0/8',
+      '169.254.0.0/16', '198.18.0.0/15', 'fc00::/7', 'fe80::/10'
+    ]);
+    expect(settings.parseExternalProfile({value}, options)).to.equal(proxy);
+  });
+});
 
 describe('SettingsProxyImpl PAC metadata', function() {
   const settings = Object.create(SettingsProxyImpl.prototype);

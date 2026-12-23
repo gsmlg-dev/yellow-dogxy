@@ -143,21 +143,7 @@ module.exports = function(oldOptions, i18n) {
 
     if (!seenFixedProfile) {
       const exampleFixedProfileName = 'Example Profile';
-      options[YellowDogxyPac.Profiles.nameAsKey(exampleFixedProfileName)] = {
-        bypassList: [
-          {
-            pattern: "127.0.0.1",
-            conditionType: "BypassCondition"
-          },
-          {
-            pattern: "::1",
-            conditionType: "BypassCondition"
-          },
-          {
-            pattern: "localhost",
-            conditionType: "BypassCondition"
-          }
-        ],
+      options[YellowDogxyPac.Profiles.nameAsKey(exampleFixedProfileName)] = YellowDogxyPac.Profiles.create({
         profileType: "FixedProfile",
         name: exampleFixedProfileName,
         color: "#99ccee",
@@ -166,7 +152,7 @@ module.exports = function(oldOptions, i18n) {
           scheme: "http",
           host: "proxy.example.com"
         }
-      };
+      });
     }
 
     const startupId = config['startupProfileId'];
